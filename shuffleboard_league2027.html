@@ -4,189 +4,195 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>League 2027 — Shuffleboard Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --red: #d32f2f; --navy: #10224d; --navy-light: #2954c8;
-    --gold: #f5c518; --silver: #b0b8c5; --bronze: #cd7f32;
-    --bg: #f4f6fa; --surface: #ffffff; --border: #e0e4ef;
-    --text: #1a1f2e; --text-muted: #6b7280; --green: #16a34a;
-    --shadow: 0 2px 12px rgba(0,45,128,0.10);
+    --ink: #0f1a2b; --ink-2: #1c2b45; --steel: #c7cfda; --steel-2: #e4e8ee;
+    --maple: #e2b373; --maple-2: #c98f48; --maple-dark: #8a5a22;
+    --puck-red: #d6352c; --puck-blue: #2b58d6; --amber: #ffb52e; --green: #1f9d57;
+    --gold: #f2c230; --silver: #b4bdca; --bronze: #c98348;
+    --bg: #eceff3; --surface: #ffffff; --border: #dde2ea;
+    --text: #16202f; --text-muted: #64708a;
+    --red: var(--puck-red); --navy: var(--ink); --navy-light: var(--puck-blue);
+    --shadow: 0 1px 0 rgba(15,26,43,.05), 0 6px 18px -8px rgba(15,26,43,.18);
+    --display: 'Big Shoulders Display', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+    --body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  body { font-family: var(--body); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45; }
+  :focus-visible { outline: 3px solid var(--puck-blue); outline-offset: 2px; border-radius: 6px; }
 
-  /* HEADER */
-  .header { background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--red); }
+  /* PUCK (the one recurring motif) */
+  .puck { --c: var(--puck-red); width: 1em; height: 1em; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55) 0 8%, transparent 9%),
+                radial-gradient(circle, var(--c) 0 46%, rgba(0,0,0,.28) 47% 50%, var(--c) 51% 74%, rgba(0,0,0,.35) 75% 78%, var(--c) 79%);
+    box-shadow: 0 .09em .14em rgba(0,0,0,.35), inset 0 -.06em .08em rgba(0,0,0,.3); }
+  .puck.blue { --c: var(--puck-blue); }
+
+  /* HEADER — rail of the table */
+  .header { background: var(--ink); position: sticky; top: 0; z-index: 100; border-bottom: 4px solid var(--steel); box-shadow: 0 3px 0 var(--ink-2); }
   .header-inner { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 64px; position: relative; }
   @media (min-width: 1250px) { .header-inner > .nav { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; } }
-  .brand { display: flex; align-items: center; gap: 14px; cursor: pointer; text-decoration: none; }
-  .brand-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--red); text-transform: uppercase; }
-  .brand-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: 1px; }
-  .nav { display: flex; gap: 4px; }
-  .nav-btn { background: none; border: none; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); padding: 8px 14px; border-radius: 6px; text-transform: uppercase; transition: all 0.15s; }
-  .nav-btn:hover { background: var(--bg); color: var(--navy); }
-  .nav-btn.active { background: var(--navy); color: white; }
-  .back-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); padding: 8px 14px; border-radius: 6px; text-transform: uppercase; background: none; border: none; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
-  .back-btn:hover { background: var(--bg); color: var(--navy); }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand .puck { font-size: 30px; }
+  .brand-sub { font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: .4px; color: var(--steel); }
+  .brand-title { font-family: var(--display); font-size: 26px; font-weight: 800; color: #fff; letter-spacing: .5px; line-height: 1; }
+  .nav { display: flex; gap: 2px; }
+  .nav-btn { background: none; border: none; cursor: pointer; font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--steel); padding: 9px 14px; border-radius: 8px; transition: background .15s, color .15s; }
+  .nav-btn:hover { background: var(--ink-2); color: #fff; }
+  .nav-btn.active { background: var(--steel); color: var(--ink); }
+  .back-btn { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--steel); padding: 8px 12px; border-radius: 8px; background: none; border: none; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: background .15s, color .15s; }
+  .back-btn:hover { background: var(--ink-2); color: #fff; }
 
   /* PAGES */
-  .page { display: none; max-width: 1300px; margin: 0 auto; padding: 32px 24px; }
+  .page { display: none; max-width: 1300px; margin: 0 auto; padding: 28px 24px; }
   .page.active { display: block; }
 
-  /* HOME */
-  .home-hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, var(--red) 100%); border-radius: 16px; padding: 48px 40px; color: white; margin-bottom: 32px; position: relative; overflow: hidden; }
-  .home-hero::before { content: '🥏'; position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-size: 100px; opacity: 0.15; }
-  .home-hero h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 48px; font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
-  .home-hero p { font-size: 16px; opacity: 0.85; margin-bottom: 24px; }
-  .hero-stats { display: flex; gap: 24px; flex-wrap: wrap; }
-  .hero-stat { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 14px 20px; min-width: 120px; }
-  .hero-stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; }
-  .hero-stat-label { font-size: 11px; opacity: 0.75; text-transform: uppercase; letter-spacing: 1px; }
+  /* HERO — the table */
+  .court { margin-bottom: 28px; }
+  .court-frame { background: linear-gradient(#aab4c2, #7d8899); border-radius: 18px; padding: 10px; box-shadow: 0 14px 28px -14px rgba(15,26,43,.55); }
+  .court-surface { position: relative; height: 270px; border-radius: 10px; overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 38%, rgba(60,30,0,.18)),
+      repeating-linear-gradient(0deg, rgba(110,62,12,.10) 0 2px, transparent 2px 11px, rgba(255,235,200,.12) 11px 12px, transparent 12px 23px),
+      linear-gradient(90deg, var(--maple-2), var(--maple) 45%, #ecc489 70%, var(--maple-2)); }
+  .court-surface::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 91px, rgba(90,45,0,.22) 91px 92px); }  /* plank seams */
+  .zone { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); opacity: .85; }
+  .zone span { position: absolute; top: 12px; left: 10px; font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--ink); opacity: .75; }
+  .zone.foul { left: 47%; width: 5px; background: var(--puck-red); opacity: .9; }
+  .zone.z1 { left: 56%; } .zone.z2 { left: 68%; } .zone.z3 { left: 80%; } .zone.z6 { left: 93%; background: repeating-linear-gradient(180deg, var(--ink) 0 10px, transparent 10px 18px); width: 4px; }
+  .court-title { position: absolute; left: 4.5%; bottom: 26px; right: 46%; color: var(--ink); }
+  .court-title h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 8vw, 104px); line-height: .84; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+  .court-title p { font-size: 15px; font-weight: 600; margin-top: 12px; max-width: 34ch; color: rgba(15,26,43,.82); }
+  .court .puck { position: absolute; font-size: 74px; }
+  .court .p-red { top: 28%; left: 72.5%; animation: slide-red 1.15s cubic-bezier(.12,.7,.25,1) both .15s; }
+  .court .p-blue { top: 56%; left: 60%; animation: slide-blue 1.05s cubic-bezier(.12,.7,.25,1) both .5s; }
+  @keyframes slide-red { from { transform: translateX(-70vw) rotate(-120deg); } to { transform: none; } }
+  @keyframes slide-blue { from { transform: translateX(-58vw) rotate(120deg); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .court .puck { animation: none !important; } }
+
+  .scoreboard { margin-top: 14px; background: var(--ink); border-radius: 14px; padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 34px; box-shadow: inset 0 0 0 2px var(--ink-2); }
+  .hero-stats { display: flex; gap: 34px; flex-wrap: wrap; }
+  .hero-stat { min-width: 70px; }
+  .hero-stat-num { font-family: var(--display); font-size: 46px; font-weight: 800; line-height: 1; color: var(--amber); text-shadow: 0 0 14px rgba(255,181,46,.45); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .hero-stat-label { font-size: 12px; font-weight: 600; color: var(--steel); margin-top: 2px; }
+  #live-status { margin: 0 0 0 auto !important; font-size: 12px !important; font-weight: 600; color: var(--steel); opacity: 1 !important; }
+
+  /* CARDS / SECTIONS */
   .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .home-card { background: var(--surface); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
-  .home-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+  .home-card { background: var(--surface); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .home-card h3 { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: .3px; margin-bottom: 16px; padding: 0 0 10px 14px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.1; }
+  .home-card h3::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 12px; width: 5px; border-radius: 3px; background: var(--puck-red); }
   .rules-list { list-style: none; }
-  .rules-list li { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
-  .rules-list li:last-child { border-bottom: none; }
-  .rule-icon { font-size: 18px; flex-shrink: 0; }
+  .rules-list li { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; display: flex; gap: 10px; }
   .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .badge-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+  .badge-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
   .badge-icon { font-size: 20px; }
-  .badge-name { font-weight: 700; color: var(--navy); text-transform: uppercase; font-size: 11px; }
-  .badge-desc { color: var(--text-muted); line-height: 1.3; margin-top: 2px; font-size: 11px; }
-  .penalty-item { background: #fff8f8; }
-  .penalty-item .badge-name { color: var(--red); }
+  .badge-name { font-weight: 700; color: var(--ink); font-size: 12px; text-transform: capitalize; }
+  .badge-desc { color: var(--text-muted); line-height: 1.3; margin-top: 2px; font-size: 12px; }
+  .penalty-item { background: #fdeceb; }
+  .penalty-item .badge-name { color: var(--puck-red); }
 
-  /* SECTION TITLE */
-  .section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-  .section-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+  .section-title { font-family: var(--display); font-size: 44px; font-weight: 900; color: var(--ink); letter-spacing: .5px; line-height: 1; margin-bottom: 8px; text-transform: uppercase; }
+  .section-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; max-width: 78ch; }
 
-  /* TABLE */
-  .standings-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .standings-table th { background: var(--navy); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 14px 16px; text-align: left; }
+  /* STANDINGS — a lane per player */
+  .standings-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .standings-table th { background: var(--ink); color: var(--steel); font-size: 12px; font-weight: 600; padding: 12px 14px; text-align: left; }
   .standings-table th.num { text-align: center; }
-  .standings-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
-  .standings-table td.num { text-align: center; font-weight: 600; }
+  .standings-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+  .standings-table td.num { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
   .standings-table tr:last-child td { border-bottom: none; }
-  .standings-table tbody tr:hover { background: var(--bg); }
-  .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; background: var(--border); color: var(--text-muted); }
-  .rank-badge.r1 { background: var(--gold); color: #5a3e00; }
-  .rank-badge.r2 { background: var(--silver); color: #2d3748; }
-  .rank-badge.r3 { background: var(--bronze); color: white; }
+  .standings-table tbody tr:hover td { background: #f6f8fb; }
+  .rank-badge { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 17px; font-weight: 800; color: var(--ink); background: #fff; box-shadow: inset 0 0 0 2px var(--steel), inset 0 0 0 6px #fff, inset 0 0 0 7px var(--steel); }
+  .rank-badge.r1 { background: var(--gold); box-shadow: inset 0 0 0 2px #b88a00, inset 0 0 0 6px var(--gold), inset 0 0 0 7px #b88a00; }
+  .rank-badge.r2 { background: var(--silver); box-shadow: inset 0 0 0 2px #7c8798, inset 0 0 0 6px var(--silver), inset 0 0 0 7px #7c8798; }
+  .rank-badge.r3 { background: var(--bronze); color: #fff; box-shadow: inset 0 0 0 2px #8e5524, inset 0 0 0 6px var(--bronze), inset 0 0 0 7px #8e5524; }
   .player-cell { display: flex; align-items: center; gap: 10px; }
-  .player-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--navy); }
-  .player-name { font-weight: 600; }
-  .pts-chip { display: inline-block; background: var(--navy); color: white; padding: 2px 10px; border-radius: 20px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; }
-  .pts-chip.leader { background: var(--red); }
+  .player-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--ink); }
+  .player-name { font-weight: 700; }
+  .pts-chip { display: inline-block; min-width: 46px; background: var(--ink); color: var(--amber); padding: 3px 10px; border-radius: 8px; font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 0 8px rgba(255,181,46,.4); }
+  .pts-chip.leader { background: var(--puck-red); color: #fff; text-shadow: none; }
   .diff-pos { color: var(--green); font-weight: 700; }
-  .diff-neg { color: var(--red); font-weight: 700; }
-  .tag-red { background: #fee2e2; color: #b91c1c; display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .diff-neg { color: var(--puck-red); font-weight: 700; }
+  .tag-red { background: #fdeceb; color: #b4231b; display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
 
-  /* MONTH TABS */
-  .month-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
-  .month-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 8px 18px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-muted); transition: all 0.15s; }
-  .month-tab:hover { border-color: var(--navy); color: var(--navy); }
-  .month-tab.active { background: var(--navy); border-color: var(--navy); color: white; }
+  /* MONTH TABS — a rail of pucks */
+  .div-head { font-family: var(--display); font-size: 30px; font-weight: 800; color: var(--ink); margin: 26px 0 12px; padding-left: 14px; border-left: 6px solid var(--dc, var(--ink)); line-height: 1; }
+  .month-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .month-tab { background: var(--surface); border: 1.5px solid var(--steel); border-radius: 999px; padding: 8px 18px; cursor: pointer; font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--text-muted); transition: background .15s, color .15s, border-color .15s; }
+  .month-tab:hover { border-color: var(--ink); color: var(--ink); }
+  .month-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-  /* FIXTURES */
+  /* FIXTURES — each match is a lane: left player, right player */
   .fixtures-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .fixtures-section { background: var(--surface); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
-  .fixtures-section h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
-  .fixture-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
-  .fixture-item:last-child { border-bottom: none; }
-  .fixture-round { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; min-width: 40px; }
-  .fixture-players { flex: 1; font-size: 13px; font-weight: 600; text-align: center; }
-  .fixture-vs { color: var(--text-muted); font-size: 11px; margin: 0 4px; }
-  .fixture-score { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); min-width: 50px; text-align: center; }
-  .fixture-score .winner { color: var(--red); }
-  .fixture-table-tag { font-size: 10px; background: var(--bg); color: var(--text-muted); padding: 2px 6px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  .fixtures-section { background: var(--surface); border-radius: 14px; padding: 22px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .fixtures-section h3 { font-family: var(--display); font-size: 24px; font-weight: 800; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); color: var(--ink); }
+  .fixture-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 10px; border-radius: 10px; gap: 8px; }
+  .fixture-item:nth-child(odd) { background: #f4f6f9; }
+  .fixture-round { font-family: var(--display); font-size: 15px; color: var(--text-muted); font-weight: 700; min-width: 34px; }
+  .fixture-players { flex: 1; font-size: 14px; font-weight: 600; text-align: center; }
+  .fixture-vs { color: var(--text-muted); font-size: 11px; margin: 0 5px; font-weight: 500; }
+  .fixture-score { font-family: var(--display); font-size: 26px; font-weight: 800; color: var(--ink); min-width: 62px; text-align: center; letter-spacing: 1px; }
+  .fixture-score .winner { color: var(--puck-red); }
+  .fixture-table-tag { font-family: var(--display); font-size: 14px; font-weight: 700; background: var(--ink); color: var(--steel); padding: 1px 8px; border-radius: 6px; white-space: nowrap; }
+  .spot-tag { display: inline-flex; align-items: center; gap: 3px; background: #e6ecfb; color: var(--puck-blue); font-size: 11px; font-weight: 800; padding: 1px 7px 1px 5px; border-radius: 999px; margin-left: 5px; vertical-align: middle; }
+  .spot-tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--puck-blue); box-shadow: inset 0 0 0 2px #e6ecfb, inset 0 0 0 3px var(--puck-blue); }
+  .rematch-tag { color: var(--text-muted); font-weight: 800; }
+  .rating-chip { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--ink); }
 
-  /* STATS CARDS */
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-  .stat-card { background: var(--surface); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); text-align: center; position: relative; overflow: hidden; }
-  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--navy); }
-  .stat-card.top1::before { background: linear-gradient(90deg, var(--gold), #ffb300); }
-  .stat-card.top2::before { background: var(--silver); }
-  .stat-card.top3::before { background: var(--bronze); }
-  .stat-rank { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+  /* PLAYER CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  .stat-card { background: var(--surface); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); text-align: center; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--steel); }
+  .stat-card.top1::before { background: var(--gold); } .stat-card.top2::before { background: var(--silver); } .stat-card.top3::before { background: var(--bronze); }
+  .stat-rank { font-family: var(--display); font-size: 22px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
   .stat-name { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
-  .stat-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); }
   .stat-row:last-child { border-bottom: none; }
   .stat-key { color: var(--text-muted); }
-  .stat-val { font-weight: 700; color: var(--navy); }
-  .empty { text-align: center; padding: 40px; color: var(--text-muted); font-style: italic; }
+  .stat-val { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .empty { text-align: center; padding: 40px; color: var(--text-muted); }
 
   /* SCHEDULE TABLE */
-  .schedule-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .schedule-table th { background: var(--navy); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 14px; text-align: left; }
+  .schedule-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .schedule-table th { background: var(--ink); color: var(--steel); font-size: 12px; font-weight: 600; padding: 10px 14px; text-align: left; }
   .schedule-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
   .schedule-table tr:last-child td { border-bottom: none; }
-  .schedule-table tbody tr:hover { background: var(--bg); }
-  .schedule-table tr.current-month td { background: #fffde7; }
-  .schedule-table tr.current-month td:first-child { border-left: 3px solid var(--gold); }
-  .schedule-table tr.playoffs-row td { background: #f3e5f5; font-style: italic; color: #6a1b9a; font-weight: 600; }
-  .month-label { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; color: var(--navy); white-space: nowrap; }
-  .month-label.current { color: var(--red); }
-  .rule-text { color: var(--text); }
+  .schedule-table tr.current-month td { background: #fff6d8; }
+  .schedule-table tr.current-month td:first-child { border-left: 4px solid var(--amber); }
+  .schedule-table tr.playoffs-row td { background: #eaf0fd; color: #1d3f9c; font-weight: 600; }
+  .month-label { font-family: var(--display); font-size: 19px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .month-label.current { color: var(--puck-red); }
   .dress-text { color: var(--text-muted); font-style: italic; }
 
   @media (max-width: 768px) {
     .nav { display: none; }
     .home-grid, .fixtures-grid { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: 1fr 1fr; }
-    .page { padding: 12px; padding-bottom: 80px; }
-    .home-hero { padding: 20px 16px; margin-bottom: 16px; }
-    .home-hero::before { display: none; }
-    .home-hero h1 { font-size: 28px; }
-    .home-hero p { font-size: 13px; margin-bottom: 14px; }
-    .hero-stats { gap: 10px; }
-    .hero-stat { padding: 10px 12px; min-width: 80px; }
-    .hero-stat-num { font-size: 24px; }
+    .page { padding: 14px; padding-bottom: 84px; }
     body { padding-bottom: 72px; }
-    /* Header */
     .back-btn { display: none; }
-    .brand-title { font-size: 17px; }
-    .brand-sub { font-size: 9px; }
-    /* Schedule table: scrollable */
+    .brand-title { font-size: 22px; }
+    .court-surface { height: 210px; }
+    .court-title { right: 30%; bottom: 14px; }
+    .court-title p { display: none; }
+    .court .puck { font-size: 46px; }
+    .zone span { font-size: 18px; left: 6px; }
+    .scoreboard { padding: 14px; gap: 10px 20px; } .hero-stats { gap: 18px; }
+    .hero-stat-num { font-size: 34px; }
+    #live-status { margin-left: 0 !important; width: 100%; }
+    .section-title { font-size: 34px; }
     #schedule-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .schedule-table { min-width: 480px; font-size: 12px; }
-    .schedule-table td, .schedule-table th { padding: 8px 10px; }
-    /* Rankings table */
-    .standings-table { font-size: 12px; }
-    .standings-table th, .standings-table td { padding: 8px 10px; }
-    .player-avatar { width: 28px; height: 28px; font-size: 11px; }
-    /* Fixtures */
-    .fixture-players { font-size: 12px; }
-    /* Stats cards */
-    .stat-card { padding: 14px; }
-    /* Home cards */
-    .home-card { padding: 16px; }
+    .schedule-table { min-width: 480px; font-size: 13px; }
+    .standings-table th, .standings-table td { padding: 8px 8px; }
+    .home-card, .fixtures-section { padding: 16px; }
     .badge-grid { grid-template-columns: 1fr; }
   }
-  .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 2px solid var(--border); padding: 8px 0; z-index: 100; justify-content: space-around; }
-  /* SCHEDULE TABLE */
-  .schedule-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .schedule-table th { background: var(--navy); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 14px; text-align: left; }
-  .schedule-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
-  .schedule-table tr:last-child td { border-bottom: none; }
-  .schedule-table tbody tr:hover { background: var(--bg); }
-  .schedule-table tr.current-month td { background: #fffde7; }
-  .schedule-table tr.current-month td:first-child { border-left: 3px solid var(--gold); }
-  .schedule-table tr.playoffs-row td { background: #f3e5f5; font-style: italic; color: #6a1b9a; font-weight: 600; }
-  .month-label { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; color: var(--navy); white-space: nowrap; }
-  .month-label.current { color: var(--red); }
-  .rule-text { color: var(--text); }
-  .dress-text { color: var(--text-muted); font-style: italic; }
-
-  .spot-tag { display:inline-block; background:#e8f0ff; color:#2954c8; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; margin-left:4px; vertical-align:middle; }
-  .rematch-tag { color: var(--text-muted); font-weight:800; }
-  .rank-badge { flex-shrink: 0; }
-  .rating-chip { font-family:'Barlow Condensed',sans-serif; font-weight:700; color:var(--navy); }
-  .rating-prov { color: var(--text-muted); font-size:10px; }
+  .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--ink); border-top: 3px solid var(--steel); padding: 8px 0; z-index: 100; justify-content: space-around; }
   @media (max-width: 768px) { .mobile-nav { display: flex; } }
-  .mobile-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; font-size: 9px; color: var(--text-muted); padding: 4px 4px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; text-transform: uppercase; text-decoration: none; }
-  .mobile-nav-btn.active { color: var(--navy); }
+  .mobile-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; font-size: 10px; color: var(--steel); padding: 4px; font-family: var(--body); font-weight: 600; text-decoration: none; }
+  .mobile-nav-btn.active { color: var(--amber); }
   .mobile-nav-icon { font-size: 18px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -196,22 +202,22 @@
 <header class="header">
   <div class="header-inner">
     <a class="brand" href="index.html" style="text-decoration:none;">
-      <span style="font-size:28px">🥏</span>
+      <span class="puck" style="font-size:30px"></span>
       <div class="brand-text">
         <div class="brand-sub">Shuffleboard League</div>
         <div class="brand-title">League 2027</div>
       </div>
     </a>
     <nav class="nav">
-      <button class="nav-btn active" onclick="showPage('home')" id="nav-home">🏠 Home</button>
-      <button class="nav-btn" onclick="showPage('rankings')" id="nav-rankings">🏆 Rankings</button>
-      <button class="nav-btn" onclick="showPage('fixtures')" id="nav-fixtures">⚔️ Fixtures</button>
-      <button class="nav-btn" onclick="showPage('stats')" id="nav-stats">📊 Player Stats</button>
-      <button class="nav-btn" onclick="showPage('playoffs')" id="nav-playoffs">🎯 Playoffs</button>
+      <button class="nav-btn active" onclick="showPage('home')" id="nav-home">Home</button>
+      <button class="nav-btn" onclick="showPage('rankings')" id="nav-rankings">Rankings</button>
+      <button class="nav-btn" onclick="showPage('fixtures')" id="nav-fixtures">Fixtures</button>
+      <button class="nav-btn" onclick="showPage('stats')" id="nav-stats">Player Stats</button>
+      <button class="nav-btn" onclick="showPage('playoffs')" id="nav-playoffs">Playoffs</button>
     </nav>
     <div style="display:flex;align-items:center;gap:12px;">
-      <a href="index.html" class="back-btn">🏠 Main Page</a>
-      <a href="shuffleboard_all_time.html" class="back-btn">🏆 All-Time</a>
+      <a href="index.html" class="back-btn">Main page</a>
+      <a href="shuffleboard_all_time.html" class="back-btn">All-time</a>
     </div>
   </div>
 </header>
@@ -228,42 +234,51 @@
 
 <!-- HOME -->
 <div class="page active" id="page-home">
-  <div class="home-hero">
-    <h1>LEAGUE 2027</h1>
-    <p>The official season dashboard — live standings, fixtures, handicaps &amp; player stats</p>
-    <div class="hero-stats">
-      <div class="hero-stat"><div class="hero-stat-num" id="stat-players">—</div><div class="hero-stat-label">Players</div></div>
-      <div class="hero-stat"><div class="hero-stat-num" id="stat-matches">—</div><div class="hero-stat-label">Matches Played</div></div>
-      <div class="hero-stat"><div class="hero-stat-num" id="stat-sessions">—</div><div class="hero-stat-label">Sessions</div></div>
-      <div class="hero-stat"><div class="hero-stat-num" id="stat-total" style="font-size:24px;">—</div><div class="hero-stat-label">Total Matches</div></div>
-
+  <section class="court" aria-label="League 2027">
+    <div class="court-frame">
+      <div class="court-surface">
+        <div class="zone foul"></div>
+        <div class="zone z1"><span>1</span></div><div class="zone z2"><span>2</span></div><div class="zone z3"><span>3</span></div><div class="zone z6"><span>6</span></div>
+        <div class="court-title"><h1>League<br>2027</h1><p>Live standings, fixtures, handicaps and player stats from the table.</p></div>
+        <span class="puck p-red"></span><span class="puck blue p-blue"></span>
+      </div>
     </div>
-    <div id="live-status" style="margin-top:16px;font-size:12px;opacity:0.8;">Loading live data from Google Sheets…</div>
-  </div>
+    <div class="scoreboard">
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num" id="stat-players">—</div><div class="hero-stat-label">Players</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="stat-matches">—</div><div class="hero-stat-label">Matches played</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="stat-sessions">—</div><div class="hero-stat-label">Sessions</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="stat-total">—</div><div class="hero-stat-label">Total matches</div></div>
+      </div>
+      <div id="live-status">Loading live data from Google Sheets…</div>
+    </div>
+  </section>
   <div class="home-card" style="margin-bottom:24px;">
-    <h3>📅 Monthly Schedule</h3>
+    <h3>Monthly Schedule</h3>
     <div id="schedule-table"></div>
   </div>
   <div class="home-card" style="margin-bottom:24px;">
-    <h3>⚖️ Handicap</h3>
+    <h3>Handicap</h3>
     <div id="handicap-text" style="font-size:14px;line-height:1.6;"></div>
   </div>
   <div class="home-card" style="margin-bottom:24px;">
-    <h3>🏅 Badges &amp; Penalties</h3><div class="badge-grid" id="badge-grid"></div>
+    <h3>Badges &amp; penalties</h3><div class="badge-grid" id="badge-grid"></div>
   </div>
 </div>
 
 <!-- RANKINGS -->
 <div class="page" id="page-rankings">
-  <div class="section-title">🏆 Overall Rankings</div>
+  <div class="section-title">Overall Rankings</div>
   <div class="section-subtitle">Season 2027 — Win=2pts, Draw=1pt, Loss=0. Penalties deducted. Rating = current handicap rating.</div>
   <div id="rankings-table"></div>
+  <div class="section-subtitle" style="margin-top:28px;margin-bottom:12px;">Conferences are drawn from the live overall standings (1st Frost, 2nd and 3rd Inferno, 4th and 5th Frost, and so on). The top 7 of each conference make the playoffs.</div>
+  <div id="division-tables"></div>
   <div style="background:var(--surface);border-radius:12px;padding:24px;box-shadow:var(--shadow);margin-top:24px;">
-    <div style="font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">📈 Ranking Evolution</div>
+    <div style="font-family:Big Shoulders Display,sans-serif;font-size:26px;font-weight:800;color:var(--navy);letter-spacing:.3px;margin-bottom:4px;">📈 Ranking Evolution</div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Position over the season — lower is better. Tap a player to show or hide their line.</div>
     <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button onclick="chartSelectAll(true)" style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--navy);color:white;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Show All</button>
-      <button onclick="chartSelectAll(false)" style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--bg);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;cursor:pointer;">Hide All</button>
+      <button onclick="chartSelectAll(true)" style="font-family:Big Shoulders Display,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--navy);color:white;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Show All</button>
+      <button onclick="chartSelectAll(false)" style="font-family:Big Shoulders Display,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--bg);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;cursor:pointer;">Hide All</button>
     </div>
     <div id="chart-toggles" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;"></div>
     <div style="position:relative;height:600px;">
@@ -272,7 +287,7 @@
   </div>
 
   <div style="background:var(--surface);border-radius:12px;padding:24px;box-shadow:var(--shadow);margin-top:24px;">
-    <div style="font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">📅 Monthly Rankings</div>
+    <div style="font-family:Big Shoulders Display,sans-serif;font-size:26px;font-weight:800;color:var(--navy);letter-spacing:.3px;margin-bottom:4px;">📅 Monthly Rankings</div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Performance breakdown per session month</div>
     <div class="month-tabs" id="month-tabs"></div>
     <div id="monthly-table"></div>
@@ -281,25 +296,25 @@
 
 <!-- FIXTURES -->
 <div class="page" id="page-fixtures">
-  <div class="section-title">⚔️ Fixtures</div>
+  <div class="section-title">Fixtures</div>
   <div class="section-subtitle">Upcoming and played matches per session. <span class="spot-tag">+N</span> = extra starting points (handicap) for the lower-rated player. <span class="rematch-tag">↻</span> = rematch.</div>
   <div class="month-tabs" id="fixture-month-tabs"></div>
   <div class="fixtures-grid">
-    <div class="fixtures-section"><h3>📌 Upcoming</h3><div id="fixtures-upcoming"></div></div>
-    <div class="fixtures-section"><h3>✅ Results</h3><div id="fixtures-played"></div></div>
+    <div class="fixtures-section"><h3>Upcoming</h3><div id="fixtures-upcoming"></div></div>
+    <div class="fixtures-section"><h3>Results</h3><div id="fixtures-played"></div></div>
   </div>
 </div>
 
 <!-- STATS -->
 <div class="page" id="page-stats">
-  <div class="section-title">📊 Player Stats</div>
+  <div class="section-title">Player Stats</div>
   <div class="section-subtitle">Individual statistics for Season 2027</div>
   <div id="stats-grid" class="stats-grid"></div>
 </div>
 
 <!-- PLAYOFFS -->
 <div class="page" id="page-playoffs">
-  <div class="section-title">🎯 Playoffs</div>
+  <div class="section-title">Playoffs</div>
   <div class="section-subtitle">Top 14 players qualify — NFL-style bracket: 7 per conference (❄️ Frost / 🔥 Inferno), the #1 seed of each conference gets a bye, the two conference champions meet in the final</div>
   <div style="background:var(--surface);border-radius:12px;padding:32px;box-shadow:var(--shadow);">
     <div id="bracket-content"></div>
@@ -576,9 +591,9 @@ function computeMonthly(fixtures) {
 }
 
 // ── RENDER TABLE ──────────────────────────────────────────────────────────────
-function renderTable(players, monthly=false) {
+function renderTable(players, monthly=false, div=null) {
   if (!players || !players.length) return '<div class="empty">No data</div>';
-  const colCount = monthly ? 6 : 8;
+  const colCount = monthly ? 6 : (div ? 9 : 8);
   const rows = players.map(p => {
     const diff = p.differential >= 0
       ? '<span class="diff-pos">+' + p.differential + '</span>'
@@ -586,18 +601,23 @@ function renderTable(players, monthly=false) {
     const penCell = !monthly
       ? '<td class="num">' + (p.penalty_deductions > 0 ? '<span class="tag-red">-' + p.penalty_deductions + '</span>' : '—') + '</td>'
       : '';
-    const divider = (!monthly && p.ranking === QUALIFIERS && p.matches_played >= 0)
-      ? '<tr><td colspan="' + colCount + '" style="padding:0;"><div style="display:flex;align-items:center;gap:10px;padding:6px 16px;background:#f0f4ff;border-top:2px dashed #2954c8;border-bottom:2px dashed #2954c8;"><span style="font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;color:#2954c8;text-transform:uppercase;">🎯 Playoff cutoff — Top ' + QUALIFIERS + ' qualify</span></div></td></tr>'
+    const cutoffAt = div ? 7 : QUALIFIERS;
+    const shownRank = div ? p.divRank : p.ranking;
+    const divider = (!monthly && shownRank === cutoffAt)
+      ? '<tr><td colspan="' + colCount + '" style="padding:0;"><div style="display:flex;align-items:center;gap:10px;padding:6px 16px;background:#f0f4ff;border-top:2px dashed #2954c8;border-bottom:2px dashed #2954c8;"><span style="font-family:Big Shoulders Display,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;color:#2954c8;text-transform:uppercase;">🎯 Playoff cutoff — Top ' + cutoffAt + ' qualify</span></div></td></tr>'
       : '';
-    const leaderClass = p.ranking === 1 ? ' leader' : '';
+    const leaderClass = shownRank === 1 ? ' leader' : '';
+    const overallCell = div ? '<td class="num" style="color:var(--text-muted)">#' + p.ranking + '</td>' : '';
+    const confDot = (!monthly && !div) ? '<span title="' + CONF[confOfRank(p.ranking)].name + ' conference" style="margin-left:6px;font-size:13px;">' + CONF[confOfRank(p.ranking)].icon + '</span>' : '';
     const ratingCell = !monthly ? '<td class="num"><span class="rating-chip">' + (p.rating !== null && p.rating !== undefined ? p.rating : '—') + '</span></td>' : '';
     return '<tr>'
-      + '<td class="num">' + rankBadge(p.ranking) + '</td>'
-      + '<td><div class="player-cell">' + avatarEl(p.player,'36px','12px') + '<span class="player-name">' + p.player + '</span>' + (p.clean_slate ? '<span title="Spotless — zero penalties" style="font-size:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:20px;padding:2px 8px;margin-left:4px;color:#15803d;font-weight:700;white-space:nowrap;">✨ Spotless</span>' : '') + '</div></td>'
+      + '<td class="num">' + rankBadge(shownRank) + '</td>'
+      + '<td><div class="player-cell">' + avatarEl(p.player,'36px','12px') + '<span class="player-name">' + p.player + '</span>' + confDot + (p.clean_slate ? '<span title="Spotless — zero penalties" style="font-size:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:20px;padding:2px 8px;margin-left:4px;color:#15803d;font-weight:700;white-space:nowrap;">✨ Spotless</span>' : '') + '</div></td>'
       + '<td class="num"><span class="pts-chip' + leaderClass + '">' + p.league_points + '</span></td>'
       + '<td class="num" style="white-space:nowrap;letter-spacing:1px;">' + p.wins + '-' + p.ties + '-' + p.losses + '</td>'
       + '<td class="num">' + p.matches_played + '</td>'
       + '<td class="num">' + diff + '</td>'
+      + overallCell
       + ratingCell
       + penCell
       + '</tr>' + divider;
@@ -606,7 +626,7 @@ function renderTable(players, monthly=false) {
     <th class="num">#</th><th>Player</th><th class="num">Pts</th>
     <th class="num">W-D-L</th>
     <th class="num">MP</th><th class="num">Diff</th>
-    ${!monthly ? '<th class="num">Rating</th><th class="num">Pen</th>' : ''}
+    ${!monthly ? (div ? '<th class="num">Overall</th>' : '') + '<th class="num">Rating</th><th class="num">Pen</th>' : ''}
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -654,8 +674,15 @@ function renderHome() {
 }
 
 // ── RENDER RANKINGS ───────────────────────────────────────────────────────────
+const confOfRank = rank => ((rank - 1) % 4 === 0 || (rank - 1) % 4 === 3) ? 'A' : 'B';   // snake: Frost = 1,4,5,8,9,12,13,16,17
 function renderRankings() {
   document.getElementById('rankings-table').innerHTML = renderTable(APP.stats);
+  document.getElementById('division-tables').innerHTML = ['A', 'B'].map(side => {
+    const members = APP.stats.filter(p => confOfRank(p.ranking) === side).map((p, i) => ({ ...p, divRank: i + 1 }));
+    const c = CONF[side];
+    return '<div class="div-head" style="--dc:' + c.color + '">' + c.icon + ' ' + c.name + ' conference</div>'
+      + renderTable(members, false, side);
+  }).join('');
   renderRankingChart();
 }
 
@@ -769,15 +796,15 @@ function renderRankingChart() {
           max: maxRank,
           ticks: {
             stepSize: 1,
-            font: { family: 'Barlow Condensed', size: 12, weight: '700' },
+            font: { family: 'Big Shoulders Display', size: 12, weight: '700' },
             color: '#6b7280',
             callback: val => '#' + val,
           },
           grid: { color: '#e0e4ef' },
-          title: { display: true, text: 'Ranking (lower = better)', font: { family: 'Barlow Condensed', size: 12, weight: '700' }, color: '#6b7280' }
+          title: { display: true, text: 'Ranking (lower = better)', font: { family: 'Big Shoulders Display', size: 12, weight: '700' }, color: '#6b7280' }
         },
         x: {
-          ticks: { font: { family: 'Barlow Condensed', size: 12, weight: '700' }, color: '#6b7280' },
+          ticks: { font: { family: 'Big Shoulders Display', size: 12, weight: '700' }, color: '#6b7280' },
           grid: { color: '#e0e4ef' }
         }
       },
@@ -974,11 +1001,11 @@ function renderPlayoffs() {
     const p = name ? findPlayerStats(name) : null;
     if (!p) return '<div style="border:1.5px dashed var(--border);border-radius:10px;padding:10px 14px;background:var(--bg);text-align:center;color:var(--text-muted);font-size:13px;font-style:italic;">' + (label || 'TBD') + '</div>';
     return '<div style="background:' + (bye ? '#fffde7' : isWinner ? '#f0fdf4' : 'var(--surface)') + ';border:' + (bye ? '2px solid var(--gold)' : isWinner ? '2px solid var(--green)' : '1.5px solid var(--border)') + ';border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);">'
-      + '<span style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:800;color:var(--text-muted);min-width:22px;">#' + p.ranking + '</span>'
+      + '<span style="font-family:Big Shoulders Display,sans-serif;font-size:12px;font-weight:800;color:var(--text-muted);min-width:22px;">#' + p.ranking + '</span>'
       + avatarEl(p.player, '30px', '11px')
       + '<span style="font-weight:700;font-size:13px;flex:1;">' + shortName(p.player) + (isWinner ? ' ✓' : '') + '</span>'
-      + (bye ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;color:#b8860b;">BYE</span>' : '')
-      + (wins !== null ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:800;color:' + (isWinner ? 'var(--green)' : 'var(--text-muted)') + ';">' + wins + '</span>' : '')
+      + (bye ? '<span style="font-family:Big Shoulders Display,sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;color:#b8860b;">BYE</span>' : '')
+      + (wins !== null ? '<span style="font-family:Big Shoulders Display,sans-serif;font-size:14px;font-weight:800;color:' + (isWinner ? 'var(--green)' : 'var(--text-muted)') + ';">' + wins + '</span>' : '')
       + '</div>';
   };
   // match card: names come from seeds / earlier winners; real results override
@@ -990,7 +1017,7 @@ function renderPlayoffs() {
     return '<div style="background:var(--bg);border-radius:14px;padding:8px;">' + inner + '</div>';
   };
   const colTitle = (text, color) =>
-    '<div style="font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:white;background:' + color + ';padding:6px 8px;border-radius:6px;text-align:center;margin-bottom:14px;">' + text + '</div>';
+    '<div style="font-family:Big Shoulders Display,sans-serif;font-size:16px;font-weight:800;letter-spacing:.5px;color:white;background:' + color + ';padding:6px 8px;border-radius:6px;text-align:center;margin-bottom:14px;">' + text + '</div>';
   const col = (title, color, inner, pad) => '<div>' + colTitle(title, color) + '<div style="display:flex;flex-direction:column;gap:14px;padding-top:' + (pad || 0) + 'px;">' + inner + '</div></div>';
   const winnerOf = key => (res[key] && res[key].decided) ? res[key].winner : null;
 
@@ -1017,7 +1044,7 @@ function renderPlayoffs() {
 
   document.getElementById('bracket-content').innerHTML =
     '<div style="margin-bottom:28px;">'
-    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border);">🌱 Current Seedings' + (preseason ? ' <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">— season not started, shown by rating</span>' : '') + '</div>'
+    + '<div style="font-family:Big Shoulders Display,sans-serif;font-size:24px;font-weight:800;color:var(--navy);letter-spacing:.3px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border);">🌱 Current Seedings' + (preseason ? ' <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">— season not started, shown by rating</span>' : '') + '</div>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));column-gap:24px;">'
     + top.map(p => {
         const side = confOf(p.ranking);
@@ -1025,7 +1052,7 @@ function renderPlayoffs() {
         return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">'
           + rankBadge(p.ranking) + avatarEl(p.player, '30px', '11px')
           + '<span style="font-weight:600;font-size:14px;flex:1;">' + p.player + '</span>'
-          + (bye ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;color:#b8860b;">BYE</span>' : '')
+          + (bye ? '<span style="font-family:Big Shoulders Display,sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;color:#b8860b;">BYE</span>' : '')
           + '<span style="white-space:nowrap;font-size:10px;font-weight:800;color:white;background:' + CONF[side].color + ';border-radius:4px;padding:2px 6px;text-transform:uppercase;">' + CONF[side].icon + ' ' + CONF[side].name + '</span>'
           + '<span class="pts-chip">' + p.league_points + 'pts</span></div>';
       }).join('')
@@ -1038,7 +1065,7 @@ function renderPlayoffs() {
       + '<div>' + colTitle('Championship Final', '#7b1fa2') + '<div style="padding-top:95px;">' + F
           + '<div style="background:linear-gradient(135deg,var(--gold),#ffb300);border-radius:14px;padding:20px;text-align:center;margin-top:16px;">'
           + (champ ? '<div style="font-size:28px;margin-bottom:4px;">🏆</div><div style="font-weight:800;font-size:15px;color:#5a3e00;">' + champ.player + '</div>'
-                   : '<div style="font-size:32px;margin-bottom:4px;">🏆</div><div style="font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:900;color:#5a3e00;text-transform:uppercase;letter-spacing:1px;">Champion</div>')
+                   : '<div style="font-size:32px;margin-bottom:4px;">🏆</div><div style="font-family:Big Shoulders Display,sans-serif;font-size:14px;font-weight:900;color:#5a3e00;text-transform:uppercase;letter-spacing:1px;">Champion</div>')
           + '</div>' + (runnerUp ? '<div style="margin-top:10px;text-align:center;font-size:13px;color:var(--text-muted);">🥈 Runner-up: <strong>' + runnerUp.player + '</strong></div>' : '') + '</div></div>'
       + col(ic.icon + ' Inferno · Conf. Final', ic.color, B.cf, 95)
       + col(ic.icon + ' Inferno · Divisional', ic.color, B.dv, 0)
