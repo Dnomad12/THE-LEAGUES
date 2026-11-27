@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>League 2027 — Shuffleboard Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #d32f2f; --navy: #10224d; --navy-light: #2954c8;
+    --gold: #f5c518; --silver: #b0b8c5; --bronze: #cd7f32;
+    --bg: #f4f6fa; --surface: #ffffff; --border: #e0e4ef;
+    --text: #1a1f2e; --text-muted: #6b7280; --green: #16a34a;
+    --shadow: 0 2px 12px rgba(0,45,128,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--red); }
+  .header-inner { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 64px; position: relative; }
+  @media (min-width: 1250px) { .header-inner > .nav { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; } }
+  .brand { display: flex; align-items: center; gap: 14px; cursor: pointer; text-decoration: none; }
+  .brand-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--red); text-transform: uppercase; }
+  .brand-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: 1px; }
+  .nav { display: flex; gap: 4px; }
+  .nav-btn { background: none; border: none; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); padding: 8px 14px; border-radius: 6px; text-transform: uppercase; transition: all 0.15s; }
+  .nav-btn:hover { background: var(--bg); color: var(--navy); }
+  .nav-btn.active { background: var(--navy); color: white; }
+  .back-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); padding: 8px 14px; border-radius: 6px; text-transform: uppercase; background: none; border: none; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
+  .back-btn:hover { background: var(--bg); color: var(--navy); }
+
+  /* PAGES */
+  .page { display: none; max-width: 1300px; margin: 0 auto; padding: 32px 24px; }
+  .page.active { display: block; }
+
+  /* HOME */
+  .home-hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, var(--red) 100%); border-radius: 16px; padding: 48px 40px; color: white; margin-bottom: 32px; position: relative; overflow: hidden; }
+  .home-hero::before { content: '🥏'; position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-size: 100px; opacity: 0.15; }
+  .home-hero h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 48px; font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
+  .home-hero p { font-size: 16px; opacity: 0.85; margin-bottom: 24px; }
+  .hero-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+  .hero-stat { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 14px 20px; min-width: 120px; }
+  .hero-stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; }
+  .hero-stat-label { font-size: 11px; opacity: 0.75; text-transform: uppercase; letter-spacing: 1px; }
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .home-card { background: var(--surface); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
+  .home-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+  .rules-list { list-style: none; }
+  .rules-list li { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .rules-list li:last-child { border-bottom: none; }
+  .rule-icon { font-size: 18px; flex-shrink: 0; }
+  .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .badge-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+  .badge-icon { font-size: 20px; }
+  .badge-name { font-weight: 700; color: var(--navy); text-transform: uppercase; font-size: 11px; }
+  .badge-desc { color: var(--text-muted); line-height: 1.3; margin-top: 2px; font-size: 11px; }
+  .penalty-item { background: #fff8f8; }
+  .penalty-item .badge-name { color: var(--red); }
+
+  /* SECTION TITLE */
+  .section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .section-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+
+  /* TABLE */
+  .standings-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .standings-table th { background: var(--navy); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 14px 16px; text-align: left; }
+  .standings-table th.num { text-align: center; }
+  .standings-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+  .standings-table td.num { text-align: center; font-weight: 600; }
+  .standings-table tr:last-child td { border-bottom: none; }
+  .standings-table tbody tr:hover { background: var(--bg); }
+  .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; background: var(--border); color: var(--text-muted); }
+  .rank-badge.r1 { background: var(--gold); color: #5a3e00; }
+  .rank-badge.r2 { background: var(--silver); color: #2d3748; }
+  .rank-badge.r3 { background: var(--bronze); color: white; }
+  .player-cell { display: flex; align-items: center; gap: 10px; }
+  .player-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--navy); }
+  .player-name { font-weight: 600; }
+  .pts-chip { display: inline-block; background: var(--navy); color: white; padding: 2px 10px; border-radius: 20px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; }
+  .pts-chip.leader { background: var(--red); }
+  .diff-pos { color: var(--green); font-weight: 700; }
+  .diff-neg { color: var(--red); font-weight: 700; }
+  .tag-red { background: #fee2e2; color: #b91c1c; display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
+  /* MONTH TABS */
+  .month-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .month-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 8px 18px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-muted); transition: all 0.15s; }
+  .month-tab:hover { border-color: var(--navy); color: var(--navy); }
+  .month-tab.active { background: var(--navy); border-color: var(--navy); color: white; }
+
+  /* FIXTURES */
+  .fixtures-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .fixtures-section { background: var(--surface); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
+  .fixtures-section h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+  .fixture-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .fixture-item:last-child { border-bottom: none; }
+  .fixture-round { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; min-width: 40px; }
+  .fixture-players { flex: 1; font-size: 13px; font-weight: 600; text-align: center; }
+  .fixture-vs { color: var(--text-muted); font-size: 11px; margin: 0 4px; }
+  .fixture-score { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; color: var(--navy); min-width: 50px; text-align: center; }
+  .fixture-score .winner { color: var(--red); }
+  .fixture-table-tag { font-size: 10px; background: var(--bg); color: var(--text-muted); padding: 2px 6px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+
+  /* STATS CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .stat-card { background: var(--surface); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); text-align: center; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--navy); }
+  .stat-card.top1::before { background: linear-gradient(90deg, var(--gold), #ffb300); }
+  .stat-card.top2::before { background: var(--silver); }
+  .stat-card.top3::before { background: var(--bronze); }
+  .stat-rank { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+  .stat-name { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-key { color: var(--text-muted); }
+  .stat-val { font-weight: 700; color: var(--navy); }
+  .empty { text-align: center; padding: 40px; color: var(--text-muted); font-style: italic; }
+
+  /* SCHEDULE TABLE */
+  .schedule-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .schedule-table th { background: var(--navy); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 14px; text-align: left; }
+  .schedule-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+  .schedule-table tr:last-child td { border-bottom: none; }
+  .schedule-table tbody tr:hover { background: var(--bg); }
+  .schedule-table tr.current-month td { background: #fffde7; }
+  .schedule-table tr.current-month td:first-child { border-left: 3px solid var(--gold); }
+  .schedule-table tr.playoffs-row td { background: #f3e5f5; font-style: italic; color: #6a1b9a; font-weight: 600; }
+  .month-label { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .month-label.current { color: var(--red); }
+  .rule-text { color: var(--text); }
+  .dress-text { color: var(--text-muted); font-style: italic; }
+
+  @media (max-width: 768px) {
+    .nav { display: none; }
+    .home-grid, .fixtures-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .page { padding: 12px; padding-bottom: 80px; }
+    .home-hero { padding: 20px 16px; margin-bottom: 16px; }
+    .home-hero::before { display: none; }
+    .home-hero h1 { font-size: 28px; }
+    .home-hero p { font-size: 13px; margin-bottom: 14px; }
+    .hero-stats { gap: 10px; }
+    .hero-stat { padding: 10px 12px; min-width: 80px; }
+    .hero-stat-num { font-size: 24px; }
+    body { padding-bottom: 72px; }
+    /* Header */
+    .back-btn { display: none; }
+    .brand-title { font-size: 17px; }
+    .brand-sub { font-size: 9px; }
+    /* Schedule table: scrollable */
+    #schedule-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .schedule-table { min-width: 480px; font-size: 12px; }
+    .schedule-table td, .schedule-table th { padding: 8px 10px; }
+    /* Rankings table */
+    .standings-table { font-size: 12px; }
+    .standings-table th, .standings-table td { padding: 8px 10px; }
+    .player-avatar { width: 28px; height: 28px; font-size: 11px; }
+    /* Fixtures */
+    .fixture-players { font-size: 12px; }
+    /* Stats cards */
+    .stat-card { padding: 14px; }
+    /* Home cards */
+    .home-card { padding: 16px; }
+    .badge-grid { grid-template-columns: 1fr; }
+  }
+  .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 2px solid var(--border); padding: 8px 0; z-index: 100; justify-content: space-around; }
+  /* SCHEDULE TABLE */
+  .schedule-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .schedule-table th { background: var(--navy); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 14px; text-align: left; }
+  .schedule-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+  .schedule-table tr:last-child td { border-bottom: none; }
+  .schedule-table tbody tr:hover { background: var(--bg); }
+  .schedule-table tr.current-month td { background: #fffde7; }
+  .schedule-table tr.current-month td:first-child { border-left: 3px solid var(--gold); }
+  .schedule-table tr.playoffs-row td { background: #f3e5f5; font-style: italic; color: #6a1b9a; font-weight: 600; }
+  .month-label { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .month-label.current { color: var(--red); }
+  .rule-text { color: var(--text); }
+  .dress-text { color: var(--text-muted); font-style: italic; }
+
+  .spot-tag { display:inline-block; background:#e8f0ff; color:#2954c8; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; margin-left:4px; vertical-align:middle; }
+  .rematch-tag { color: var(--text-muted); font-weight:800; }
+  .rank-badge { flex-shrink: 0; }
+  .rating-chip { font-family:'Barlow Condensed',sans-serif; font-weight:700; color:var(--navy); }
+  .rating-prov { color: var(--text-muted); font-size:10px; }
+  @media (max-width: 768px) { .mobile-nav { display: flex; } }
+  .mobile-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; font-size: 9px; color: var(--text-muted); padding: 4px 4px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; text-transform: uppercase; text-decoration: none; }
+  .mobile-nav-btn.active { color: var(--navy); }
+  .mobile-nav-icon { font-size: 18px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" style="text-decoration:none;">
+      <span style="font-size:28px">🥏</span>
+      <div class="brand-text">
+        <div class="brand-sub">Shuffleboard League</div>
+        <div class="brand-title">League 2027</div>
+      </div>
+    </a>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showPage('home')" id="nav-home">🏠 Home</button>
+      <button class="nav-btn" onclick="showPage('rankings')" id="nav-rankings">🏆 Rankings</button>
+      <button class="nav-btn" onclick="showPage('fixtures')" id="nav-fixtures">⚔️ Fixtures</button>
+      <button class="nav-btn" onclick="showPage('stats')" id="nav-stats">📊 Player Stats</button>
+      <button class="nav-btn" onclick="showPage('playoffs')" id="nav-playoffs">🎯 Playoffs</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="index.html" class="back-btn">🏠 Main Page</a>
+      <a href="shuffleboard_all_time.html" class="back-btn">🏆 All-Time</a>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav">
+  <button class="mobile-nav-btn active" onclick="showPage('home')" id="mnav-home"><span class="mobile-nav-icon">🏠</span>Home</button>
+  <button class="mobile-nav-btn" onclick="showPage('rankings')" id="mnav-rankings"><span class="mobile-nav-icon">🏆</span>Ranks</button>
+  <button class="mobile-nav-btn" onclick="showPage('fixtures')" id="mnav-fixtures"><span class="mobile-nav-icon">⚔️</span>Fixtures</button>
+  <button class="mobile-nav-btn" onclick="showPage('stats')" id="mnav-stats"><span class="mobile-nav-icon">📊</span>Stats</button>
+  <button class="mobile-nav-btn" onclick="showPage('playoffs')" id="mnav-playoffs"><span class="mobile-nav-icon">🎯</span>Playoffs</button>
+  <a class="mobile-nav-btn" href="shuffleboard_all_time.html"><span class="mobile-nav-icon">🏆</span>All-Time</a>
+  <a class="mobile-nav-btn" href="index.html"><span class="mobile-nav-icon">🏠</span>Main</a>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <h1>LEAGUE 2027</h1>
+    <p>The official season dashboard — live standings, fixtures, handicaps &amp; player stats</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num" id="stat-players">—</div><div class="hero-stat-label">Players</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="stat-matches">—</div><div class="hero-stat-label">Matches Played</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="stat-sessions">—</div><div class="hero-stat-label">Sessions</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="stat-total" style="font-size:24px;">—</div><div class="hero-stat-label">Total Matches</div></div>
+
+    </div>
+    <div id="live-status" style="margin-top:16px;font-size:12px;opacity:0.8;">Loading live data from Google Sheets…</div>
+  </div>
+  <div class="home-card" style="margin-bottom:24px;">
+    <h3>📅 Monthly Schedule</h3>
+    <div id="schedule-table"></div>
+  </div>
+  <div class="home-card" style="margin-bottom:24px;">
+    <h3>⚖️ Handicap</h3>
+    <div id="handicap-text" style="font-size:14px;line-height:1.6;"></div>
+  </div>
+  <div class="home-card" style="margin-bottom:24px;">
+    <h3>🏅 Badges &amp; Penalties</h3><div class="badge-grid" id="badge-grid"></div>
+  </div>
+</div>
+
+<!-- RANKINGS -->
+<div class="page" id="page-rankings">
+  <div class="section-title">🏆 Overall Rankings</div>
+  <div class="section-subtitle">Season 2027 — Win=2pts, Draw=1pt, Loss=0. Penalties deducted. Rating = current handicap rating.</div>
+  <div id="rankings-table"></div>
+  <div style="background:var(--surface);border-radius:12px;padding:24px;box-shadow:var(--shadow);margin-top:24px;">
+    <div style="font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">📈 Ranking Evolution</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Position over the season — lower is better. Tap a player to show or hide their line.</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button onclick="chartSelectAll(true)" style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--navy);color:white;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Show All</button>
+      <button onclick="chartSelectAll(false)" style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--bg);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;cursor:pointer;">Hide All</button>
+    </div>
+    <div id="chart-toggles" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;"></div>
+    <div style="position:relative;height:600px;">
+      <canvas id="ranking-chart"></canvas>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border-radius:12px;padding:24px;box-shadow:var(--shadow);margin-top:24px;">
+    <div style="font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">📅 Monthly Rankings</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Performance breakdown per session month</div>
+    <div class="month-tabs" id="month-tabs"></div>
+    <div id="monthly-table"></div>
+  </div>
+</div>
+
+<!-- FIXTURES -->
+<div class="page" id="page-fixtures">
+  <div class="section-title">⚔️ Fixtures</div>
+  <div class="section-subtitle">Upcoming and played matches per session. <span class="spot-tag">+N</span> = extra starting points (handicap) for the lower-rated player. <span class="rematch-tag">↻</span> = rematch.</div>
+  <div class="month-tabs" id="fixture-month-tabs"></div>
+  <div class="fixtures-grid">
+    <div class="fixtures-section"><h3>📌 Upcoming</h3><div id="fixtures-upcoming"></div></div>
+    <div class="fixtures-section"><h3>✅ Results</h3><div id="fixtures-played"></div></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="page" id="page-stats">
+  <div class="section-title">📊 Player Stats</div>
+  <div class="section-subtitle">Individual statistics for Season 2027</div>
+  <div id="stats-grid" class="stats-grid"></div>
+</div>
+
+<!-- PLAYOFFS -->
+<div class="page" id="page-playoffs">
+  <div class="section-title">🎯 Playoffs</div>
+  <div class="section-subtitle">Top 8 players qualify — two-conference bracket — ❄️ Frost vs 🔥 Inferno, the two conference champions meet in the final</div>
+  <div style="background:var(--surface);border-radius:12px;padding:32px;box-shadow:var(--shadow);">
+    <div id="bracket-content"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// Live source: the published Google Sheet for League 2027 (tab "Schedule").
+const SHEET_BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRU-ivPyOt1DGDPIpGPI5gjBGn1t7hcYqKO8YgWMK1KxrGVMcbraGTmf00pcCw1B9ijD8n_8XckoY_v/pub';
+const FIXTURES_GID = '1747987860';
+// Optional: gid of a published "badges" tab in the 2027 sheet (columns TYPE, CODE, NAME, DESCRIPTION).
+// While empty, the badge definitions come from the repo's shuffleboard/badges.json (same codes as 2026).
+const BADGES_GID = '';
+const BADGES_JSON = 'shuffleboard/badges.json';
+const TOURNAMENT = 'LEAGUE 2027';
+const PLAYOFF_ROUND_RE = /^([AB]-)?(QF\d*|SF\d*|SFL|F)(-\d+)?$/i;   // playoff rows: A-QF1, B-SF, F, F-2 ...
+// Playoff conferences (round codes in the sheet stay A-… / B-…: A = Frost, B = Inferno)
+const CONF = { A: { name: 'Frost', icon: '❄️', color: '#2954c8' }, B: { name: 'Inferno', icon: '🔥', color: '#d32f2f' } };
+const QUALIFIERS = 8;          // players in the playoffs
+const HANDICAP_CAP = 4;        // max extra starting points
+const HANDICAP_STEP = 20;      // rating points per extra point
+const PROXIES = [
+  u => u,                                                    // direct
+  u => 'https://corsproxy.io/?' + encodeURIComponent(u),     // CORS proxy 1
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)  // CORS proxy 2
+];
+const BADGE_EMOJI = {PD:'🚔',PL:'⏰',PS:'🔄',PB:'💨',KS:'⚔️',TK:'💥',TG:'✈️',B6:'🪨',WM:'🎩',SU:'🦸',SP:'✨'};
+
+const AVATARS = {
+  "Svenja Vogts":            "svenja_vogts.png",
+  "Quentin Coulon":          "quentin_coulon.png",
+  "John Nnadozie":           "john_nnadozie.png",
+  "Julia Budziak":           "julia_budziak.png",
+  "Bastian Zahn":            "bastian_zahn.png",
+  "Iavosoa Randrianarivelo": "iavosoa_randrianarivelo.png",
+  "Dominik Hantel":          "dominik_hantel.png",
+  "Noémie Lalanne":          "noemie_lalanne.png",
+  "Nicolas Chastenet":       "nicolas_chastenet.png",
+  "Marc Dammann":            "marc_dammann.png",
+  "Daniel Uric":             "daniel_uric.png",
+  "Duy Nguyen":              "duy_nguyen.png",
+  "Vanessa Nieto":           "vanessa_nieto.png",
+  "Marjan Ghobadian":        "marjan_ghobadian.png",
+  "Iga Jagodzinska":         "iga_jagodzinska.png",
+  "Matteo Rodogna":          "matteo_rodogna.png",
+  "Sebastian Heise":         "sebastian_heise.png",
+  "Jose Figueiredo":         "jose_figueiredo.png",
+};
+
+const SCHEDULE = [
+  { month: "January 2027",  num: "2027.01", rule: "To be announced", dress: "To be announced" },
+  { month: "February 2027", num: "2027.02", rule: "To be announced", dress: "To be announced" },
+  { month: "March 2027",    num: "2027.03", rule: "To be announced", dress: "To be announced" },
+  { month: "April 2027",    num: "2027.04", rule: "To be announced", dress: "To be announced" },
+  { month: "May 2027",      num: "2027.05", rule: "To be announced", dress: "To be announced" },
+  { month: "June 2027",     num: "2027.06", rule: "To be announced", dress: "To be announced" },
+  { month: "Playoffs",      num: "",        rule: "🏆 PLAYOFFS — Top 8 players, two-conference bracket (❄️ Frost / 🔥 Inferno). Quarter-finals and a conference final within each conference, then the championship final. Matches are best-of 3 games to 15 points.", dress: "", playoffs: true },
+];
+
+let EXTRAS = [], APP = {}, RATINGS = {}, curFixMonth = '', curMonthTab = '';
+
+// ── CSV FETCH (live from the published sheet) ─────────────────────────────────
+function parseCSVText(text) {
+  const rows = []; let row = [], cur = '', inQ = false;
+  text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i+1] === '\n') i++;
+      row.push(cur); cur = ''; rows.push(row); row = [];
+    } else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+function csvToObjects(text) {
+  const rows = parseCSVText(text);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  return rows.slice(1).map(r => {
+    const o = {}; headers.forEach((h, i) => { o[h] = (r[i] || '').trim(); }); return o;
+  });
+}
+async function fetchWithTimeout(url, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { signal: ctl.signal, cache: 'no-store' }); }
+  finally { clearTimeout(t); }
+}
+async function fetchSheet(gid) {
+  const target = SHEET_BASE + '?gid=' + gid + '&single=true&output=csv&_=' + Date.now();
+  for (let i = 0; i < PROXIES.length; i++) {
+    try {
+      const res = await fetchWithTimeout(PROXIES[i](target), 8000);
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (!text || text.trim().startsWith('<')) continue;   // an HTML error page, not CSV
+      return { rows: csvToObjects(text), via: i === 0 ? 'direct' : 'proxy' };
+    } catch (e) { /* try next route */ }
+  }
+  return null;
+}
+async function fetchBadges() {
+  if (BADGES_GID) {
+    const r = await fetchSheet(BADGES_GID);
+    if (r && r.rows.length) return r.rows.map(x => ({ CODE: x.code, TYPE: x.type, NAME: x.name, DESCRIPTION: x.description }));
+  }
+  try { const res = await fetch(BADGES_JSON); if (res.ok) return await res.json(); } catch (e) {}
+  return [];
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const initials = n => n.split(' ').map(p => p[0]).join('').toUpperCase().substring(0,2);
+
+function handleAvatarError(img, name, size, fontSize) {
+  const div = document.createElement('div');
+  div.style.cssText = 'width:' + size + ';height:' + size + ';border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:' + fontSize + ';font-weight:700;color:var(--navy);flex-shrink:0;';
+  div.textContent = initials(name);
+  img.replaceWith(div);
+}
+
+const AVATAR_ALIAS = { 'sebastian parman-heise':'sebastian heise', 'johnbordrick nnadozie':'john nnadozie', 'marjan ghobadianghadikolaei':'marjan ghobadian', 'noemie lalanne':'noémie lalanne' };
+const avatarEl = (name, size, fontSize) => {
+  size = size || '36px';
+  fontSize = fontSize || '12px';
+  const avKey = name.toLowerCase().trim();
+  const safeSrc = encodeURIComponent((AVATAR_ALIAS[avKey] || avKey).normalize('NFD'));
+  const safeAttr = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  return '<img src="shuffleboard_league2026_avatars/' + safeSrc + '.png" alt="" loading="lazy" style="width:' + size + ';height:' + size + ';border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="handleAvatarError(this,\'' + safeAttr + '\',\'' + size + '\',\'' + fontSize + '\')">';
+};
+const rankBadge = r => `<span class="rank-badge ${r===1?'r1':r===2?'r2':r===3?'r3':''}">${r}</span>`;
+
+const MONTH_NAMES = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+function rowToFixture(row) {
+  // Month: "2027.03" text, else derived from the Night column (night n = month n)
+  let monthNum = row['month'] || '';
+  if (!/^\d{4}\.\d{2}$/.test(monthNum)) {
+    const n = parseInt(row['night']);
+    monthNum = n ? '2027.' + String(n).padStart(2, '0') : '';
+  }
+  let month2 = '';
+  if (monthNum) { const parts = monthNum.split('.'); month2 = (MONTH_NAMES[parseInt(parts[1])] || '') + ' ' + parts[0]; }
+  const num = v => (v !== undefined && v !== '' && !isNaN(parseFloat(v))) ? parseFloat(v) : null;
+  const allCodes = ['PD','PL','PS','PB','KS','TK','TG','B6','WM'];
+  const penCodes = ['PD','PL','PS','PB'];
+  let penA = [], penB = [], badgeA = [], badgeB = [];
+  allCodes.forEach(code => {
+    const val = (row[code.toLowerCase()] || '').trim().toUpperCase();
+    if (!val) return;
+    const fA = val.includes('A'), fB = val.includes('B');
+    if (penCodes.includes(code)) { if (fA) penA.push(code); if (fB) penB.push(code); }
+    else { if (fA) badgeA.push(code); if (fB) badgeB.push(code); }
+  });
+  let round = (row['round'] || '').trim();
+  if (/^\d+$/.test(round)) round = 'Round ' + String(parseInt(round)).padStart(2, '0');
+  let table = (row['table'] || '').trim();
+  if (/^\d+$/.test(table)) table = 'Table ' + table;
+  const rA = num(row['rating a']), rB = num(row['rating b']);
+  let spotA = num(row['spot a']), spotB = num(row['spot b']);
+  if (spotA === null && spotB === null && rA !== null && rB !== null) {   // fallback if the sheet has no spot columns
+    const sp = Math.min(HANDICAP_CAP, Math.floor(Math.abs(rA - rB) / HANDICAP_STEP + 0.5));
+    spotA = rA < rB ? sp : 0; spotB = rB < rA ? sp : 0;
+  }
+  const pa = row['player a'] || '', pb = row['player b'] || '';
+  if (rA !== null && pa) RATINGS[pa.toLowerCase()] = rA;
+  if (rB !== null && pb) RATINGS[pb.toLowerCase()] = rB;
+  return {
+    tournament: TOURNAMENT, month: monthNum, month2,
+    round, table, night: parseInt(row['night']) || null,
+    rematch: /2nd|rematch/i.test(row['meeting'] || ''),
+    playerA: pa, playerB: pb,
+    scoreA: num(row['score a']), scoreB: num(row['score b']),
+    ratingA: rA, ratingB: rB, spotA: spotA || 0, spotB: spotB || 0,
+    penaltyA: penA.join(','), penaltyB: penB.join(','),
+    badgeA: badgeA.join(','), badgeB: badgeB.join(',')
+  };
+}
+const isPlayed = f => f.scoreA !== null && f.scoreA !== undefined && f.scoreA !== '' && f.scoreB !== null && f.scoreB !== undefined && f.scoreB !== '';
+
+// ── COMPUTE STATS ─────────────────────────────────────────────────────────────
+function computeStats(fixtures) {
+  const playerMap = {};
+  const ensureP = name => {
+    const k = name.toLowerCase().trim();
+    if (!playerMap[k]) {
+      playerMap[k] = { player:name, wins:0, losses:0, ties:0, matches_played:0,
+        total_points_scored:0, total_points_against:0, original_league_points:0,
+        penalty_deductions:0, shutouts:0, clutch:0, badges:{} };
+      EXTRAS.forEach(e => { playerMap[k].badges[e.code] = 0; });
+    }
+    return playerMap[k];
+  };
+  fixtures.forEach(f => { ensureP(f.playerA); ensureP(f.playerB); });
+  fixtures.filter(isPlayed).forEach(f => {
+    const pA = ensureP(f.playerA), pB = ensureP(f.playerB);
+    const sA = parseInt(f.scoreA), sB = parseInt(f.scoreB);
+    [{p:pA,s:sA,os:sB,pen:f.penaltyA,badge:f.badgeA},{p:pB,s:sB,os:sA,pen:f.penaltyB,badge:f.badgeB}].forEach(({p,s,os,pen,badge}) => {
+      p.matches_played++; p.total_points_scored += s; p.total_points_against += os;
+      if (s > os) { p.wins++; p.original_league_points += 2; }
+      else if (s < os) { p.losses++; }
+      else { p.ties++; p.original_league_points += 1; }
+      if (s === 15 && os === 0) p.shutouts++;
+      if (s === 15 && os === 14) p.clutch++;
+      [pen, badge].forEach(cell => {
+        if (!cell) return;
+        String(cell).split(',').map(c => c.trim().toUpperCase()).forEach(code => {
+          const ex = EXTRAS.find(e => e.code === code);
+          if (!ex) return;
+          if (ex.type === 'PENALTY') p.penalty_deductions++;
+          if (p.badges[code] !== undefined) p.badges[code]++;
+        });
+      });
+    });
+  });
+  return Object.values(playerMap).map(p => {
+    const cleanSlate = p.penalty_deductions === 0 && p.matches_played > 0;
+    p.badges['SP'] = cleanSlate ? 1 : 0;
+    return {
+      ...p,
+      clean_slate: cleanSlate,
+      league_points: p.original_league_points - p.penalty_deductions + (cleanSlate ? 1 : 0),
+      differential: p.total_points_scored - p.total_points_against,
+      win_pct: p.matches_played > 0 ? Math.round(p.wins / p.matches_played * 100) : 0
+    };
+  }).sort((a,b) => (b.league_points - a.league_points) || (b.differential - a.differential)
+      || ((a.matches_played === 0 && b.matches_played === 0) ? ((RATINGS[b.player.toLowerCase()] || 0) - (RATINGS[a.player.toLowerCase()] || 0)) : a.player.localeCompare(b.player)))
+    .map((p,i) => ({ranking: i+1, ...p, rating: RATINGS[p.player.toLowerCase()] || null}));
+}
+
+function computeMonthly(fixtures) {
+  const groups = {}, sortKey = {};
+  fixtures.filter(isPlayed).forEach(f => {
+    const m = f.month2, mn = parseFloat(f.month);
+    if (!groups[m]) { groups[m] = {}; sortKey[m] = mn; }
+    const ensureP = name => {
+      const k = name.toLowerCase().trim();
+      if (!groups[m][k]) groups[m][k] = { player:name, wins:0, losses:0, ties:0,
+        matches_played:0, total_points_scored:0, total_points_against:0,
+        original_league_points:0, penalty_deductions:0 };
+      return groups[m][k];
+    };
+    const sA = parseInt(f.scoreA), sB = parseInt(f.scoreB);
+    const pA = ensureP(f.playerA), pB = ensureP(f.playerB);
+    pA.matches_played++; pB.matches_played++;
+    pA.total_points_scored += sA; pB.total_points_scored += sB;
+    pA.total_points_against += sB; pB.total_points_against += sA;
+    if (sA > sB) { pA.wins++; pA.original_league_points += 2; pB.losses++; }
+    else if (sB > sA) { pB.wins++; pB.original_league_points += 2; pA.losses++; }
+    else { pA.ties++; pA.original_league_points++; pB.ties++; pB.original_league_points++; }
+    [[f.penaltyA, pA],[f.penaltyB, pB]].forEach(([pen, p]) => {
+      if (!pen) return;
+      String(pen).split(',').map(c => c.trim().toUpperCase()).forEach(code => {
+        const ex = EXTRAS.find(e => e.code === code && e.type === 'PENALTY');
+        if (ex) p.penalty_deductions++;
+      });
+    });
+  });
+  const result = {};
+  Object.keys(groups).sort((a,b) => sortKey[a] - sortKey[b]).forEach(month => {
+    result[month] = Object.values(groups[month]).map(p => ({
+      ...p,
+      league_points: p.original_league_points - p.penalty_deductions,
+      differential: p.total_points_scored - p.total_points_against
+    })).sort((a,b) => (b.league_points - a.league_points) || (b.differential - a.differential))
+      .map((p,i) => ({ranking: i+1, ...p}));
+  });
+  return result;
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────────────────────
+function renderTable(players, monthly=false) {
+  if (!players || !players.length) return '<div class="empty">No data</div>';
+  const colCount = monthly ? 6 : 8;
+  const rows = players.map(p => {
+    const diff = p.differential >= 0
+      ? '<span class="diff-pos">+' + p.differential + '</span>'
+      : '<span class="diff-neg">' + p.differential + '</span>';
+    const penCell = !monthly
+      ? '<td class="num">' + (p.penalty_deductions > 0 ? '<span class="tag-red">-' + p.penalty_deductions + '</span>' : '—') + '</td>'
+      : '';
+    const divider = (!monthly && p.ranking === QUALIFIERS && p.matches_played >= 0)
+      ? '<tr><td colspan="' + colCount + '" style="padding:0;"><div style="display:flex;align-items:center;gap:10px;padding:6px 16px;background:#f0f4ff;border-top:2px dashed #2954c8;border-bottom:2px dashed #2954c8;"><span style="font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;color:#2954c8;text-transform:uppercase;">🎯 Playoff cutoff — Top ' + QUALIFIERS + ' qualify</span></div></td></tr>'
+      : '';
+    const leaderClass = p.ranking === 1 ? ' leader' : '';
+    const ratingCell = !monthly ? '<td class="num"><span class="rating-chip">' + (p.rating !== null && p.rating !== undefined ? p.rating : '—') + '</span></td>' : '';
+    return '<tr>'
+      + '<td class="num">' + rankBadge(p.ranking) + '</td>'
+      + '<td><div class="player-cell">' + avatarEl(p.player,'36px','12px') + '<span class="player-name">' + p.player + '</span>' + (p.clean_slate ? '<span title="Spotless — zero penalties" style="font-size:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:20px;padding:2px 8px;margin-left:4px;color:#15803d;font-weight:700;white-space:nowrap;">✨ Spotless</span>' : '') + '</div></td>'
+      + '<td class="num"><span class="pts-chip' + leaderClass + '">' + p.league_points + '</span></td>'
+      + '<td class="num" style="white-space:nowrap;letter-spacing:1px;">' + p.wins + '-' + p.ties + '-' + p.losses + '</td>'
+      + '<td class="num">' + p.matches_played + '</td>'
+      + '<td class="num">' + diff + '</td>'
+      + ratingCell
+      + penCell
+      + '</tr>' + divider;
+  }).join('');
+  return `<table class="standings-table"><thead><tr>
+    <th class="num">#</th><th>Player</th><th class="num">Pts</th>
+    <th class="num">W-D-L</th>
+    <th class="num">MP</th><th class="num">Diff</th>
+    ${!monthly ? '<th class="num">Rating</th><th class="num">Pen</th>' : ''}
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── RENDER HOME ───────────────────────────────────────────────────────────────
+function renderHome() {
+  const s = APP.stats;
+  document.getElementById('stat-players').textContent = s.length;
+  document.getElementById('stat-matches').textContent = APP.fixtures.filter(isPlayed).length;
+  document.getElementById('stat-sessions').textContent = Object.keys(APP.monthly).length;
+  document.getElementById('stat-total').textContent = APP.fixtures.length;
+  document.getElementById('handicap-text').innerHTML =
+    'Every player has a <strong>rating</strong> (Elo-style, built from all past shuffleboard results). In each match the <strong>lower-rated player starts with extra points</strong>: '
+    + '<strong>1 point per ' + HANDICAP_STEP + ' rating points of gap, maximum ' + HANDICAP_CAP + '</strong> '
+    + '(e.g. a 60-point gap = +3 for the lower-rated player). The spot is shown as <span class="spot-tag">+N</span> next to the name in the Fixtures tab. Games are still played to 15.';
+
+  // Schedule table — using string concat to avoid template literal issues
+  const now = new Date();
+  const currentNum = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0');
+  const scheduleRows = SCHEDULE.map(row => {
+    const isCurrent = !!row.num && row.num === currentNum;
+    const rowClass = row.playoffs ? 'playoffs-row' : isCurrent ? 'current-month' : '';
+    return '<tr class="' + rowClass + '">'
+      + '<td><span class="month-label' + (isCurrent?' current':'') + '">' + row.month + (isCurrent?' 📍':'') + '</span></td>'
+      + '<td><span class="rule-text">' + row.rule + '</span></td>'
+      + '<td><span class="dress-text">' + row.dress + '</span></td>'
+      + '</tr>';
+  }).join('');
+  document.getElementById('schedule-table').innerHTML =
+    '<table class="schedule-table"><thead><tr>'
+    + '<th style="width:140px">Month</th>'
+    + '<th>Session Special Rule</th>'
+    + '<th>Dress Code <span style="font-weight:400;opacity:0.7">(shoes not included)</span></th>'
+    + '</tr></thead><tbody>' + scheduleRows + '</tbody></table>';
+
+  // Badges & penalties
+  const allExtras = [...EXTRAS.filter(e => e.type === 'PENALTY'), ...EXTRAS.filter(e => e.type === 'BADGE')];
+  document.getElementById('badge-grid').innerHTML = allExtras.map(e => {
+    const isPen = e.type === 'PENALTY';
+    return '<div class="badge-item ' + (isPen?'penalty-item':'') + '">'
+      + '<span class="badge-icon">' + (BADGE_EMOJI[e.code]||'🏅') + '</span>'
+      + '<div><div class="badge-name">' + e.code + ' — ' + e.name + '</div>'
+      + '<div class="badge-desc">' + e.description + '</div></div>'
+      + '</div>';
+  }).join('');
+}
+
+// ── RENDER RANKINGS ───────────────────────────────────────────────────────────
+function renderRankings() {
+  document.getElementById('rankings-table').innerHTML = renderTable(APP.stats);
+  renderRankingChart();
+}
+
+function renderRankingChart() {
+  // Compute cumulative standings at end of each month
+  const months = Object.keys(APP.monthly);
+  if (months.length === 0 || typeof Chart === 'undefined') return;
+
+  // Get all players who appear in overall stats
+  const allPlayers = APP.stats.map(p => p.player);
+
+  // For each month, compute cumulative ranking up to and including that month
+  const cumulativeRankings = months.map((month, monthIdx) => {
+    // Use fixtures up to and including this month
+    const monthsUpTo = months.slice(0, monthIdx + 1);
+    const fixturesUpTo = APP.fixtures.filter(f => isPlayed(f) && monthsUpTo.includes(f.month2));
+    // Recompute stats for these fixtures
+    const playerMap = {};
+    const ensureP = name => {
+      const k = name.toLowerCase().trim();
+      if (!playerMap[k]) playerMap[k] = { player:name, wins:0, losses:0, ties:0, matches_played:0, total_points_scored:0, total_points_against:0, original_league_points:0, penalty_deductions:0, badges:{} };
+      EXTRAS.forEach(e => { if (!playerMap[k].badges[e.code]) playerMap[k].badges[e.code] = 0; });
+      return playerMap[k];
+    };
+    fixturesUpTo.forEach(f => {
+      const pA = ensureP(f.playerA), pB = ensureP(f.playerB);
+      const sA = parseInt(f.scoreA), sB = parseInt(f.scoreB);
+      [{p:pA,s:sA,os:sB,pen:f.penaltyA,badge:f.badgeA},{p:pB,s:sB,os:sA,pen:f.penaltyB,badge:f.badgeB}].forEach(({p,s,os,pen,badge}) => {
+        p.matches_played++; p.total_points_scored+=s; p.total_points_against+=os;
+        if(s>os){p.wins++;p.original_league_points+=2;}
+        else if(s<os){p.losses++;}
+        else{p.ties++;p.original_league_points+=1;}
+        [pen,badge].forEach(cell => {
+          if(!cell)return;
+          String(cell).split(',').map(c=>c.trim().toUpperCase()).forEach(code => {
+            const ex=EXTRAS.find(e=>e.code===code);
+            if(!ex)return;
+            if(ex.type==='PENALTY')p.penalty_deductions++;
+            if(p.badges[code]!==undefined)p.badges[code]++;
+          });
+        });
+      });
+    });
+    const ranked = Object.values(playerMap).map(p => {
+      const cs = p.penalty_deductions === 0 && p.matches_played > 0;
+      return { player:p.player, pts: p.original_league_points - p.penalty_deductions + (cs?1:0), diff: p.total_points_scored - p.total_points_against };
+    }).sort((a,b) => (b.pts-a.pts)||(b.diff-a.diff));
+    const rankMap = {};
+    ranked.forEach((p,i) => { rankMap[p.player.toLowerCase().trim()] = i+1; });
+    return rankMap;
+  });
+
+  // Generate a distinct color per player
+  const palette = [
+    '#e63946','#2196f3','#ff9800','#4caf50','#9c27b0',
+    '#00bcd4','#f44336','#3f51b5','#8bc34a','#ff5722',
+    '#607d8b','#e91e63','#009688','#ffc107','#673ab7',
+    '#03a9f4','#cddc39','#795548'
+  ];
+
+  const datasets = allPlayers.map((player, i) => {
+    const data = months.map((_, mi) => {
+      const rank = cumulativeRankings[mi][player.toLowerCase().trim()];
+      return rank || null;
+    });
+    // Only include players who appear in at least one month
+    if (data.every(d => d === null)) return null;
+    const color = palette[i % palette.length];
+    return {
+      label: player.split(' ')[0],
+      data,
+      borderColor: color,
+      backgroundColor: color + '18',
+      borderWidth: 2.5,
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      pointBackgroundColor: color,
+      tension: 0.3,
+      spanGaps: false,
+    };
+  }).filter(Boolean);
+
+  // Destroy existing chart if any
+  if (window._rankingChart) window._rankingChart.destroy();
+
+  const ctx = document.getElementById('ranking-chart').getContext('2d');
+  const maxRank = Math.max(...allPlayers.map((_,i) =>
+    Math.max(...cumulativeRankings.map(rm => Object.values(rm).length))
+  ));
+
+  // Build interactive toggle chips
+  const togglesEl = document.getElementById('chart-toggles');
+  if (togglesEl) {
+    togglesEl.innerHTML = datasets.map((ds, i) =>
+      '<button class="chart-toggle" data-idx="' + i + '" onclick="toggleChartPlayer(' + i + ')" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--bg);border:1.5px solid ' + ds.borderColor + ';border-radius:20px;padding:4px 12px;cursor:pointer;color:var(--text);transition:all .15s;">'
+      + '<span style="width:10px;height:10px;border-radius:50%;background:' + ds.borderColor + ';display:inline-block;"></span>'
+      + ds.label + '</button>'
+    ).join('');
+  }
+
+  window._rankingChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: months, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          reverse: true,
+          min: 1,
+          max: maxRank,
+          ticks: {
+            stepSize: 1,
+            font: { family: 'Barlow Condensed', size: 12, weight: '700' },
+            color: '#6b7280',
+            callback: val => '#' + val,
+          },
+          grid: { color: '#e0e4ef' },
+          title: { display: true, text: 'Ranking (lower = better)', font: { family: 'Barlow Condensed', size: 12, weight: '700' }, color: '#6b7280' }
+        },
+        x: {
+          ticks: { font: { family: 'Barlow Condensed', size: 12, weight: '700' }, color: '#6b7280' },
+          grid: { color: '#e0e4ef' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ' ' + ctx.dataset.label + ': #' + ctx.parsed.y
+          }
+        }
+      },
+      interaction: { mode: 'index', intersect: false },
+    }
+  });
+}
+
+// ── RENDER MONTHLY ────────────────────────────────────────────────────────────
+function toggleChartPlayer(idx) {
+  const chart = window._rankingChart;
+  if (!chart) return;
+  const meta = chart.getDatasetMeta(idx);
+  meta.hidden = meta.hidden === null ? !chart.data.datasets[idx].hidden : !meta.hidden;
+  chart.update();
+  // Update chip appearance
+  const btn = document.querySelector('.chart-toggle[data-idx="' + idx + '"]');
+  if (btn) {
+    if (meta.hidden) {
+      btn.style.opacity = '0.4';
+      btn.style.background = 'var(--bg)';
+    } else {
+      btn.style.opacity = '1';
+      btn.style.background = chart.data.datasets[idx].borderColor + '18';
+    }
+  }
+}
+
+function chartSelectAll(show) {
+  const chart = window._rankingChart;
+  if (!chart) return;
+  chart.data.datasets.forEach((ds, idx) => {
+    const meta = chart.getDatasetMeta(idx);
+    meta.hidden = !show;
+    const btn = document.querySelector('.chart-toggle[data-idx="' + idx + '"]');
+    if (btn) {
+      btn.style.opacity = show ? '1' : '0.4';
+      btn.style.background = show ? (ds.borderColor + '18') : 'var(--bg)';
+    }
+  });
+  chart.update();
+}
+
+function renderMonthly() {
+  const months = Object.keys(APP.monthly);
+  curMonthTab = months[months.length - 1];
+  document.getElementById('month-tabs').innerHTML = months.map(m =>
+    `<button class="month-tab${m === curMonthTab ? ' active' : ''}" onclick="selMonth('${m}')">${m}</button>`).join('');
+  renderMonthlyTable();
+}
+function selMonth(m) {
+  curMonthTab = m;
+  document.querySelectorAll('#month-tabs .month-tab').forEach(b => b.classList.toggle('active', b.textContent === m));
+  renderMonthlyTable();
+}
+function renderMonthlyTable() {
+  document.getElementById('monthly-table').innerHTML = renderTable(APP.monthly[curMonthTab] || [], true);
+}
+
+// ── RENDER FIXTURES ───────────────────────────────────────────────────────────
+function nameWithSpot(name, spot) {
+  return name + (spot > 0 ? '<span class="spot-tag" title="Starts with ' + spot + ' extra point' + (spot > 1 ? 's' : '') + '">+' + spot + '</span>' : '');
+}
+function renderFixtures() {
+  const months = [...new Set(APP.fixtures.map(f => f.month2))];
+  document.getElementById('fixture-month-tabs').innerHTML = months.map(m =>
+    `<button class="month-tab${m === curFixMonth ? ' active' : ''}" onclick="selFixMonth('${m}')">${m}</button>`).join('');
+  renderFixMonth();
+}
+function selFixMonth(m) {
+  curFixMonth = m;
+  document.querySelectorAll('#fixture-month-tabs .month-tab').forEach(b => b.classList.toggle('active', b.textContent === m));
+  renderFixMonth();
+}
+function renderFixMonth() {
+  const mf = APP.fixtures.filter(f => f.month2 === curFixMonth);
+  const played = mf.filter(isPlayed);
+  const upcoming = mf.filter(f => !isPlayed(f));
+  document.getElementById('fixtures-upcoming').innerHTML = upcoming.length
+    ? upcoming.map(f => `<div class="fixture-item">
+        <span class="fixture-round">${f.round.replace('Round ','R')}</span>
+        <div class="fixture-players">${nameWithSpot(f.playerA, f.spotA)} <span class="fixture-vs">vs</span> ${nameWithSpot(f.playerB, f.spotB)}${f.rematch ? ' <span class="rematch-tag" title="Rematch">↻</span>' : ''}</div>
+        <span class="fixture-table-tag">${f.table.replace('Table ','T')}</span>
+      </div>`).join('')
+    : '<div class="empty">All matches played!</div>';
+  document.getElementById('fixtures-played').innerHTML = played.length
+    ? played.map(f => {
+        const aW = parseInt(f.scoreA) > parseInt(f.scoreB);
+        const bW = parseInt(f.scoreB) > parseInt(f.scoreA);
+        return `<div class="fixture-item">
+          <span class="fixture-round">${f.round.replace('Round ','R')}</span>
+          <div class="fixture-players">
+            <span style="${aW ? 'font-weight:800' : ''}">${nameWithSpot(f.playerA, f.spotA)}</span>
+            <span class="fixture-vs">vs</span>
+            <span style="${bW ? 'font-weight:800' : ''}">${nameWithSpot(f.playerB, f.spotB)}</span>${f.rematch ? ' <span class="rematch-tag" title="Rematch">↻</span>' : ''}
+          </div>
+          <div class="fixture-score">
+            <span class="${aW ? 'winner' : ''}">${f.scoreA}</span>–<span class="${bW ? 'winner' : ''}">${f.scoreB}</span>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">No matches played yet</div>';
+}
+
+// ── RENDER PLAYER STATS ───────────────────────────────────────────────────────
+function renderPlayerStats() {
+  document.getElementById('stats-grid').innerHTML = APP.stats.map(p => {
+    const tc = p.ranking === 1 ? 'top1' : p.ranking === 2 ? 'top2' : p.ranking === 3 ? 'top3' : '';
+    const earnedBadges = EXTRAS.filter(e => e.type === 'BADGE' && p.badges[e.code] > 0)
+      .map(e => BADGE_EMOJI[e.code] || '🏅').join('');
+    const penStr = p.penalty_deductions > 0
+      ? '<div class="stat-row"><span class="stat-key">Penalties</span><span class="stat-val" style="color:var(--red)">-' + p.penalty_deductions + '</span></div>'
+      : '';
+    const badgeStr = earnedBadges
+      ? '<div style="margin-top:8px;font-size:18px;">' + earnedBadges + '</div>'
+      : '';
+    const diffColor = p.differential >= 0 ? 'var(--green)' : 'var(--red)';
+    const diffVal = (p.differential >= 0 ? '+' : '') + p.differential;
+    const avatar = avatarEl(p.player, '72px', '22px');
+    return '<div class="stat-card ' + tc + '">'
+      + '<div class="stat-rank">#' + p.ranking + (p.ranking === 1 ? ' 👑' : '') + '</div>'
+      + '<div style="margin:0 auto 8px;width:72px;height:72px;">' + avatar + '</div>'
+      + '<div class="stat-name">' + p.player + '</div>'
+      + '<div class="stat-row"><span class="stat-key">Rating</span><span class="stat-val">' + (p.rating !== null && p.rating !== undefined ? p.rating : '—') + '</span></div>'
+      + '<div class="stat-row"><span class="stat-key">League Points</span><span class="stat-val">' + p.league_points + '</span></div>'
+      + '<div class="stat-row"><span class="stat-key">W / D / L</span><span class="stat-val">' + p.wins + '/' + p.ties + '/' + p.losses + '</span></div>'
+      + '<div class="stat-row"><span class="stat-key">Win %</span><span class="stat-val">' + p.win_pct + '%</span></div>'
+      + '<div class="stat-row"><span class="stat-key">Differential</span><span class="stat-val" style="color:' + diffColor + '">' + diffVal + '</span></div>'
+      + '<div class="stat-row"><span class="stat-key">Shutouts</span><span class="stat-val">' + p.shutouts + '</span></div>'
+      + '<div class="stat-row"><span class="stat-key">Clutch (15-14)</span><span class="stat-val">' + p.clutch + '</span></div>'
+      + penStr + badgeStr
+      + '</div>';
+  }).join('');
+}
+
+// ── RENDER PLAYOFFS ───────────────────────────────────────────────────────────
+function computePlayoffResults(playoffFixtures) {
+  const groups = {};
+  playoffFixtures.forEach(f => {
+    const key = f.round.replace(/-\d+$/, '');
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(f);
+  });
+
+  const results = {};
+  Object.keys(groups).forEach(key => {
+    const games = groups[key].filter(g => g.scoreA !== null && g.scoreB !== null && g.playerA && g.playerB);
+    if (!games.length) return;
+    const names = [...new Set(games.flatMap(g => [g.playerA, g.playerB]))];
+    if (names.length !== 2) return;
+    const [n1, n2] = names;
+    let w1 = 0, w2 = 0;
+    games.forEach(g => {
+      const winner = g.scoreA > g.scoreB ? g.playerA : (g.scoreB > g.scoreA ? g.playerB : null);
+      if (winner === n1) w1++; else if (winner === n2) w2++;
+    });
+    const decided = w1 >= 2 || w2 >= 2;
+    results[key] = {
+      p1: n1, p2: n2, w1, w2,
+      winner: decided ? (w1 > w2 ? n1 : n2) : null,
+      loser: decided ? (w1 > w2 ? n2 : n1) : null,
+      decided,
+    };
+  });
+  return results;
+}
+
+function findPlayerStats(name) {
+  if (!name) return null;
+  const k = name.toLowerCase().trim();
+  return APP.stats.find(p => p.player.toLowerCase().trim() === k) || null;
+}
+
+const shortName = n => /^Player \d+$/.test(n) ? n : n.split(' ')[0];
+function renderPlayoffs() {
+  const top = APP.stats.slice(0, QUALIFIERS);
+  const res = computePlayoffResults(APP.playoffFixtures || []);
+  const preseason = APP.stats.every(p => p.matches_played === 0);
+  const seedOf = n => top[n - 1] ? top[n - 1].player : null;
+  const winnerOf = key => (res[key] && res[key].decided) ? res[key].winner : null;
+
+  const vs = '<div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);padding:5px 0;">vs</div>';
+  const box = (name, wins, isWinner, label) => {
+    const p = name ? findPlayerStats(name) : null;
+    if (!p) return '<div style="border:1.5px dashed var(--border);border-radius:10px;padding:10px 14px;background:var(--bg);text-align:center;color:var(--text-muted);font-size:13px;font-style:italic;">' + (label || 'TBD') + '</div>';
+    return '<div style="background:' + (isWinner ? '#f0fdf4' : 'var(--surface)') + ';border:' + (isWinner ? '2px solid var(--green)' : '1.5px solid var(--border)') + ';border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);">'
+      + '<span style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:800;color:var(--text-muted);min-width:22px;">#' + p.ranking + '</span>'
+      + avatarEl(p.player, '32px', '11px')
+      + '<span style="font-weight:700;font-size:14px;flex:1;">' + shortName(p.player) + (isWinner ? ' ✓' : '') + '</span>'
+      + (wins !== null ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:800;color:' + (isWinner ? 'var(--green)' : 'var(--text-muted)') + ';">' + wins + '</span>' : '')
+      + '</div>';
+  };
+  // a match card: names a/b come from seeds or earlier winners; real results override
+  const card = (key, a, b, la, lb) => {
+    const r = res[key];
+    if (r) {
+      return '<div style="background:var(--bg);border-radius:14px;padding:10px;">'
+        + box(r.p1, r.w1, r.decided && r.winner === r.p1) + vs + box(r.p2, r.w2, r.decided && r.winner === r.p2) + '</div>';
+    }
+    return '<div style="background:var(--bg);border-radius:14px;padding:10px;">' + box(a, null, false, la) + vs + box(b, null, false, lb) + '</div>';
+  };
+  const colTitle = (text, color) =>
+    '<div style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:white;background:' + color + ';padding:6px 12px;border-radius:6px;text-align:center;margin-bottom:14px;">' + text + '</div>';
+  const col = (title, color, inner, pad) => '<div>' + colTitle(title, color) + '<div style="display:flex;flex-direction:column;gap:16px;padding-top:' + (pad || 0) + 'px;">' + inner + '</div></div>';
+
+  // Seeds: Frost (A) = 1,4,5,8   Inferno (B) = 2,3,6,7   (quarter-finals 1v8, 4v5 | 2v7, 3v6)
+  const A_QF1 = card('A-QF1', seedOf(1), seedOf(8), 'Seed 1', 'Seed 8');
+  const A_QF2 = card('A-QF2', seedOf(4), seedOf(5), 'Seed 4', 'Seed 5');
+  const B_QF1 = card('B-QF1', seedOf(2), seedOf(7), 'Seed 2', 'Seed 7');
+  const B_QF2 = card('B-QF2', seedOf(3), seedOf(6), 'Seed 3', 'Seed 6');
+  const A_SF = card('A-SF', winnerOf('A-QF1'), winnerOf('A-QF2'), 'Winner QF1', 'Winner QF2');
+  const B_SF = card('B-SF', winnerOf('B-QF1'), winnerOf('B-QF2'), 'Winner QF1', 'Winner QF2');
+  const F = card('F', winnerOf('A-SF'), winnerOf('B-SF'), 'Frost champion', 'Inferno champion');
+  const champ = winnerOf('F') ? findPlayerStats(winnerOf('F')) : null;
+  const runnerUp = (res['F'] && res['F'].decided) ? findPlayerStats(res['F'].loser) : null;
+
+  document.getElementById('bracket-content').innerHTML =
+    '<div style="margin-bottom:28px;">'
+    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border);">🌱 Current Seedings' + (preseason ? ' <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">— season not started, shown by rating</span>' : '') + '</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));column-gap:24px;">'
+    + top.map(p => {
+        const side = [1,4,5,8].includes(p.ranking) ? 'A' : 'B';
+        return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">'
+          + rankBadge(p.ranking) + avatarEl(p.player, '30px', '11px')
+          + '<span style="font-weight:600;font-size:14px;flex:1;">' + p.player + '</span>'
+          + '<span style="white-space:nowrap;font-size:10px;font-weight:800;color:white;background:' + CONF[side].color + ';border-radius:4px;padding:2px 6px;text-transform:uppercase;">' + CONF[side].icon + ' ' + CONF[side].name + '</span>'
+          + '<span class="pts-chip">' + p.league_points + 'pts</span></div>';
+      }).join('')
+    + '</div></div>'
+    + '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;">'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:18px;min-width:980px;align-items:start;">'
+      + col('❄️ Frost · Quarter-Finals', CONF.A.color, A_QF1 + A_QF2)
+      + col('❄️ Frost · Conf. Final', CONF.A.color, A_SF, 62)
+      + '<div>' + colTitle('Championship Final', '#7b1fa2') + '<div style="padding-top:62px;">' + F
+          + '<div style="background:linear-gradient(135deg,var(--gold),#ffb300);border-radius:14px;padding:20px;text-align:center;margin-top:16px;">'
+          + (champ ? '<div style="font-size:28px;margin-bottom:4px;">🏆</div><div style="font-weight:800;font-size:15px;color:#5a3e00;">' + champ.player + '</div>'
+                   : '<div style="font-size:32px;margin-bottom:4px;">🏆</div><div style="font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:900;color:#5a3e00;text-transform:uppercase;letter-spacing:1px;">Champion</div>')
+          + '</div>' + (runnerUp ? '<div style="margin-top:10px;text-align:center;font-size:13px;color:var(--text-muted);">🥈 Runner-up: <strong>' + runnerUp.player + '</strong></div>' : '') + '</div></div>'
+      + col('🔥 Inferno · Conf. Final', CONF.B.color, B_SF, 62)
+      + col('🔥 Inferno · Quarter-Finals', CONF.B.color, B_QF1 + B_QF2)
+    + '</div></div>'
+    + '<div style="margin-top:20px;background:#fff8e1;border:1px solid var(--gold);border-radius:8px;padding:12px 16px;font-size:13px;">'
+      + '<strong>📌 Note:</strong> Seedings update automatically from the live standings. ❄️ Frost = seeds 1, 4, 5, 8 · 🔥 Inferno = seeds 2, 3, 6, 7. Quarter-finals: 1v8, 4v5 (Frost) and 2v7, 3v6 (Inferno).'
+    + '</div>';
+}
+
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn,.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  ['nav-' + p, 'mnav-' + p].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('active'); });
+  window.scrollTo(0, 0);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+async function init() {
+  const [fx, badgeRows] = await Promise.all([fetchSheet(FIXTURES_GID), fetchBadges()]);
+  const fixtureRows = fx ? fx.rows : [];
+  const status = document.getElementById('live-status');
+
+  if (!fixtureRows.length) {
+    ['rankings-table','monthly-table','stats-grid'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '<div class="empty" style="padding:20px;">⚠️ Could not load data from Google Sheets. Please refresh.</div>';
+    });
+    if (status) status.textContent = '⚠️ Could not reach the Google Sheet right now.';
+  } else if (status) {
+    const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    status.innerHTML = '🟢 Live from Google Sheets · loaded ' + t + ' · auto-refreshes every 5 min';
+  }
+
+  (badgeRows || []).forEach(r => {
+    if (!r.CODE) return;
+    EXTRAS.push({
+      code: r.CODE.trim().toUpperCase(),
+      type: (r.TYPE || '').trim().toUpperCase(),
+      name: (r.NAME || r.CODE).replace(/_/g, ' '),
+      description: r.DESCRIPTION || ''
+    });
+  });
+  if (!EXTRAS.find(e => e.code === 'SP')) {
+    EXTRAS.push({ code: 'SP', type: 'BADGE', name: 'Spotless', description: 'Completed the season with zero penalties — earns +1 bonus point' });
+  }
+
+  const allLeagueRows = fixtureRows.filter(r => r['player a'] && r['player b']).map(rowToFixture);
+  const fixtures = allLeagueRows.filter(f => !PLAYOFF_ROUND_RE.test(f.round));
+  const playoffFixtures = allLeagueRows.filter(f => PLAYOFF_ROUND_RE.test(f.round));
+
+  const unplayed = fixtures.filter(f => !isPlayed(f));
+  curFixMonth = unplayed.length > 0 ? unplayed[0].month2 : (fixtures.length > 0 ? fixtures[fixtures.length-1].month2 : '');
+
+  APP.stats = computeStats(fixtures);
+  APP.monthly = computeMonthly(fixtures);
+  APP.fixtures = fixtures;
+  APP.playoffFixtures = playoffFixtures;
+
+  [renderHome, renderRankings, renderMonthly, renderFixtures, renderPlayerStats, renderPlayoffs].forEach(fn => {
+    try { fn(); } catch (e) { console.error(fn.name, e); }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+// Auto-refresh every 5 minutes to pick up newly-synced scores
+setInterval(() => location.reload(), 5 * 60 * 1000);
+</script>
+</body>
+</html>
