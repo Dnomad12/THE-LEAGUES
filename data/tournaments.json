@@ -1,5 +1,17 @@
 [
   {
+    "id": "sb-2027",
+    "sport": "shuffleboard",
+    "icon": "🥏",
+    "title": "League 2027",
+    "date": "Jan - Jun 2027",
+    "status": "open",
+    "location": "Craft Bier Bar, Hamburg",
+    "description": "The 2027 seasonal shuffleboard league — monthly sessions with rating-based handicaps and a two-sided playoff bracket.",
+    "teams": "Singles",
+    "link": "shuffleboard_league2027.html"
+  },
+  {
     "id": "sb-2026",
     "sport": "shuffleboard",
     "icon": "🥏",
