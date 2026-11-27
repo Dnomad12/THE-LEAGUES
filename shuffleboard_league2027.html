@@ -300,7 +300,7 @@
 <!-- PLAYOFFS -->
 <div class="page" id="page-playoffs">
   <div class="section-title">🎯 Playoffs</div>
-  <div class="section-subtitle">Top 8 players qualify — two-conference bracket — ❄️ Frost vs 🔥 Inferno, the two conference champions meet in the final</div>
+  <div class="section-subtitle">Top 14 players qualify — NFL-style bracket: 7 per conference (❄️ Frost / 🔥 Inferno), the #1 seed of each conference gets a bye, the two conference champions meet in the final</div>
   <div style="background:var(--surface);border-radius:12px;padding:32px;box-shadow:var(--shadow);">
     <div id="bracket-content"></div>
   </div>
@@ -316,10 +316,10 @@ const FIXTURES_GID = '1747987860';
 const BADGES_GID = '';
 const BADGES_JSON = 'shuffleboard/badges.json';
 const TOURNAMENT = 'LEAGUE 2027';
-const PLAYOFF_ROUND_RE = /^([AB]-)?(QF\d*|SF\d*|SFL|F)(-\d+)?$/i;   // playoff rows: A-QF1, B-SF, F, F-2 ...
+const PLAYOFF_ROUND_RE = /^([AB]-)?(WC\d*|DV\d*|CF|F)(-\d+)?$/i;   // playoff rows: A-WC1, B-DV2, A-CF, F, F-2 ...
 // Playoff conferences (round codes in the sheet stay A-… / B-…: A = Frost, B = Inferno)
 const CONF = { A: { name: 'Frost', icon: '❄️', color: '#2954c8' }, B: { name: 'Inferno', icon: '🔥', color: '#d32f2f' } };
-const QUALIFIERS = 8;          // players in the playoffs
+const QUALIFIERS = 14;          // players in the playoffs
 const HANDICAP_CAP = 4;        // max extra starting points
 const HANDICAP_STEP = 20;      // rating points per extra point
 const PROXIES = [
@@ -357,7 +357,7 @@ const SCHEDULE = [
   { month: "April 2027",    num: "2027.04", rule: "To be announced", dress: "To be announced" },
   { month: "May 2027",      num: "2027.05", rule: "To be announced", dress: "To be announced" },
   { month: "June 2027",     num: "2027.06", rule: "To be announced", dress: "To be announced" },
-  { month: "Playoffs",      num: "",        rule: "🏆 PLAYOFFS — Top 8 players, two-conference bracket (❄️ Frost / 🔥 Inferno). Quarter-finals and a conference final within each conference, then the championship final. Matches are best-of 3 games to 15 points.", dress: "", playoffs: true },
+  { month: "Playoffs",      num: "",        rule: "🏆 PLAYOFFS — Top 14 players, NFL-style bracket: 7 per conference (❄️ Frost / 🔥 Inferno), #1 seed of each conference gets a bye. Wild Card, Divisional and Conference Final within each conference, then the Championship Final. Matches are best-of 3 games to 15 points.", dress: "", playoffs: true },
 ];
 
 let EXTRAS = [], APP = {}, RATINGS = {}, curFixMonth = '', curMonthTab = '';
@@ -960,75 +960,93 @@ function findPlayerStats(name) {
 }
 
 const shortName = n => /^Player \d+$/.test(n) ? n : n.split(' ')[0];
+// Overall seeds -> conference (snake): Frost = 1,4,5,8,9,12,13   Inferno = 2,3,6,7,10,11,14
+const CONF_SEEDS = { A: [1,4,5,8,9,12,13], B: [2,3,6,7,10,11,14] };
 function renderPlayoffs() {
   const top = APP.stats.slice(0, QUALIFIERS);
   const res = computePlayoffResults(APP.playoffFixtures || []);
   const preseason = APP.stats.every(p => p.matches_played === 0);
-  const seedOf = n => top[n - 1] ? top[n - 1].player : null;
-  const winnerOf = key => (res[key] && res[key].decided) ? res[key].winner : null;
+  const confOf = rank => CONF_SEEDS.A.includes(rank) ? 'A' : 'B';
+  const nameAt = rank => top[rank - 1] ? top[rank - 1].player : null;
 
   const vs = '<div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);padding:5px 0;">vs</div>';
-  const box = (name, wins, isWinner, label) => {
+  const box = (name, wins, isWinner, label, bye) => {
     const p = name ? findPlayerStats(name) : null;
     if (!p) return '<div style="border:1.5px dashed var(--border);border-radius:10px;padding:10px 14px;background:var(--bg);text-align:center;color:var(--text-muted);font-size:13px;font-style:italic;">' + (label || 'TBD') + '</div>';
-    return '<div style="background:' + (isWinner ? '#f0fdf4' : 'var(--surface)') + ';border:' + (isWinner ? '2px solid var(--green)' : '1.5px solid var(--border)') + ';border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);">'
+    return '<div style="background:' + (bye ? '#fffde7' : isWinner ? '#f0fdf4' : 'var(--surface)') + ';border:' + (bye ? '2px solid var(--gold)' : isWinner ? '2px solid var(--green)' : '1.5px solid var(--border)') + ';border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);">'
       + '<span style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:800;color:var(--text-muted);min-width:22px;">#' + p.ranking + '</span>'
-      + avatarEl(p.player, '32px', '11px')
-      + '<span style="font-weight:700;font-size:14px;flex:1;">' + shortName(p.player) + (isWinner ? ' ✓' : '') + '</span>'
+      + avatarEl(p.player, '30px', '11px')
+      + '<span style="font-weight:700;font-size:13px;flex:1;">' + shortName(p.player) + (isWinner ? ' ✓' : '') + '</span>'
+      + (bye ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;color:#b8860b;">BYE</span>' : '')
       + (wins !== null ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:800;color:' + (isWinner ? 'var(--green)' : 'var(--text-muted)') + ';">' + wins + '</span>' : '')
       + '</div>';
   };
-  // a match card: names a/b come from seeds or earlier winners; real results override
-  const card = (key, a, b, la, lb) => {
+  // match card: names come from seeds / earlier winners; real results override
+  const card = (key, a, b, la, lb, byeA) => {
     const r = res[key];
-    if (r) {
-      return '<div style="background:var(--bg);border-radius:14px;padding:10px;">'
-        + box(r.p1, r.w1, r.decided && r.winner === r.p1) + vs + box(r.p2, r.w2, r.decided && r.winner === r.p2) + '</div>';
-    }
-    return '<div style="background:var(--bg);border-radius:14px;padding:10px;">' + box(a, null, false, la) + vs + box(b, null, false, lb) + '</div>';
+    const inner = r
+      ? box(r.p1, r.w1, r.decided && r.winner === r.p1, '', byeA && r.p1 === a) + vs + box(r.p2, r.w2, r.decided && r.winner === r.p2, '', byeA && r.p2 === a)
+      : box(a, null, false, la, byeA) + vs + box(b, null, false, lb);
+    return '<div style="background:var(--bg);border-radius:14px;padding:8px;">' + inner + '</div>';
   };
   const colTitle = (text, color) =>
-    '<div style="font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:white;background:' + color + ';padding:6px 12px;border-radius:6px;text-align:center;margin-bottom:14px;">' + text + '</div>';
-  const col = (title, color, inner, pad) => '<div>' + colTitle(title, color) + '<div style="display:flex;flex-direction:column;gap:16px;padding-top:' + (pad || 0) + 'px;">' + inner + '</div></div>';
+    '<div style="font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:white;background:' + color + ';padding:6px 8px;border-radius:6px;text-align:center;margin-bottom:14px;">' + text + '</div>';
+  const col = (title, color, inner, pad) => '<div>' + colTitle(title, color) + '<div style="display:flex;flex-direction:column;gap:14px;padding-top:' + (pad || 0) + 'px;">' + inner + '</div></div>';
+  const winnerOf = key => (res[key] && res[key].decided) ? res[key].winner : null;
 
-  // Seeds: Frost (A) = 1,4,5,8   Inferno (B) = 2,3,6,7   (quarter-finals 1v8, 4v5 | 2v7, 3v6)
-  const A_QF1 = card('A-QF1', seedOf(1), seedOf(8), 'Seed 1', 'Seed 8');
-  const A_QF2 = card('A-QF2', seedOf(4), seedOf(5), 'Seed 4', 'Seed 5');
-  const B_QF1 = card('B-QF1', seedOf(2), seedOf(7), 'Seed 2', 'Seed 7');
-  const B_QF2 = card('B-QF2', seedOf(3), seedOf(6), 'Seed 3', 'Seed 6');
-  const A_SF = card('A-SF', winnerOf('A-QF1'), winnerOf('A-QF2'), 'Winner QF1', 'Winner QF2');
-  const B_SF = card('B-SF', winnerOf('B-QF1'), winnerOf('B-QF2'), 'Winner QF1', 'Winner QF2');
-  const F = card('F', winnerOf('A-SF'), winnerOf('B-SF'), 'Frost champion', 'Inferno champion');
+  // One conference: seeds 1..7 within the conference, 1 = bye, NFL-style re-seeding in round 2
+  const conference = side => {
+    const seeds = CONF_SEEDS[side];                       // overall ranks, in conference-seed order
+    const nm = i => nameAt(seeds[i - 1]);                 // conference seed i -> player name
+    const seedOfName = n => { const p = findPlayerStats(n); return p ? seeds.indexOf(p.ranking) + 1 : 99; };
+    const P = side + '-';
+    const wc = [['WC1', 2, 7], ['WC2', 3, 6], ['WC3', 4, 5]].map(([k, x, y]) => card(P + k, nm(x), nm(y), 'Seed ' + x, 'Seed ' + y));
+    const w = ['WC1', 'WC2', 'WC3'].map(k => winnerOf(P + k));
+    const allIn = w.every(Boolean);
+    const ordered = allIn ? w.slice().sort((x, y) => seedOfName(x) - seedOfName(y)) : [];
+    const dv1 = card(P + 'DV1', nm(1), allIn ? ordered[2] : null, 'Seed 1', 'Lowest remaining seed', true);
+    const dv2 = card(P + 'DV2', allIn ? ordered[0] : null, allIn ? ordered[1] : null, 'Wild Card winner', 'Wild Card winner');
+    const cf = card(P + 'CF', winnerOf(P + 'DV1'), winnerOf(P + 'DV2'), 'Winner DV1', 'Winner DV2');
+    return { wc: wc.join(''), dv: dv1 + dv2, cf };
+  };
+  const A = conference('A'), B = conference('B');
+  const F = card('F', winnerOf('A-CF'), winnerOf('B-CF'), 'Frost champion', 'Inferno champion');
   const champ = winnerOf('F') ? findPlayerStats(winnerOf('F')) : null;
   const runnerUp = (res['F'] && res['F'].decided) ? findPlayerStats(res['F'].loser) : null;
+  const fc = CONF.A, ic = CONF.B;
 
   document.getElementById('bracket-content').innerHTML =
     '<div style="margin-bottom:28px;">'
     + '<div style="font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border);">🌱 Current Seedings' + (preseason ? ' <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">— season not started, shown by rating</span>' : '') + '</div>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));column-gap:24px;">'
     + top.map(p => {
-        const side = [1,4,5,8].includes(p.ranking) ? 'A' : 'B';
+        const side = confOf(p.ranking);
+        const bye = p.ranking === 1 || p.ranking === 2;
         return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">'
           + rankBadge(p.ranking) + avatarEl(p.player, '30px', '11px')
           + '<span style="font-weight:600;font-size:14px;flex:1;">' + p.player + '</span>'
+          + (bye ? '<span style="font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;color:#b8860b;">BYE</span>' : '')
           + '<span style="white-space:nowrap;font-size:10px;font-weight:800;color:white;background:' + CONF[side].color + ';border-radius:4px;padding:2px 6px;text-transform:uppercase;">' + CONF[side].icon + ' ' + CONF[side].name + '</span>'
           + '<span class="pts-chip">' + p.league_points + 'pts</span></div>';
       }).join('')
     + '</div></div>'
     + '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;">'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:18px;min-width:980px;align-items:start;">'
-      + col('❄️ Frost · Quarter-Finals', CONF.A.color, A_QF1 + A_QF2)
-      + col('❄️ Frost · Conf. Final', CONF.A.color, A_SF, 62)
-      + '<div>' + colTitle('Championship Final', '#7b1fa2') + '<div style="padding-top:62px;">' + F
+    + '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:14px;min-width:1250px;align-items:start;">'
+      + col(fc.icon + ' Frost · Wild Card', fc.color, A.wc)
+      + col(fc.icon + ' Frost · Divisional', fc.color, A.dv, 0)
+      + col(fc.icon + ' Frost · Conf. Final', fc.color, A.cf, 95)
+      + '<div>' + colTitle('Championship Final', '#7b1fa2') + '<div style="padding-top:95px;">' + F
           + '<div style="background:linear-gradient(135deg,var(--gold),#ffb300);border-radius:14px;padding:20px;text-align:center;margin-top:16px;">'
           + (champ ? '<div style="font-size:28px;margin-bottom:4px;">🏆</div><div style="font-weight:800;font-size:15px;color:#5a3e00;">' + champ.player + '</div>'
                    : '<div style="font-size:32px;margin-bottom:4px;">🏆</div><div style="font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:900;color:#5a3e00;text-transform:uppercase;letter-spacing:1px;">Champion</div>')
           + '</div>' + (runnerUp ? '<div style="margin-top:10px;text-align:center;font-size:13px;color:var(--text-muted);">🥈 Runner-up: <strong>' + runnerUp.player + '</strong></div>' : '') + '</div></div>'
-      + col('🔥 Inferno · Conf. Final', CONF.B.color, B_SF, 62)
-      + col('🔥 Inferno · Quarter-Finals', CONF.B.color, B_QF1 + B_QF2)
+      + col(ic.icon + ' Inferno · Conf. Final', ic.color, B.cf, 95)
+      + col(ic.icon + ' Inferno · Divisional', ic.color, B.dv, 0)
+      + col(ic.icon + ' Inferno · Wild Card', ic.color, B.wc)
     + '</div></div>'
-    + '<div style="margin-top:20px;background:#fff8e1;border:1px solid var(--gold);border-radius:8px;padding:12px 16px;font-size:13px;">'
-      + '<strong>📌 Note:</strong> Seedings update automatically from the live standings. ❄️ Frost = seeds 1, 4, 5, 8 · 🔥 Inferno = seeds 2, 3, 6, 7. Quarter-finals: 1v8, 4v5 (Frost) and 2v7, 3v6 (Inferno).'
+    + '<div style="margin-top:20px;background:#fff8e1;border:1px solid var(--gold);border-radius:8px;padding:12px 16px;font-size:13px;line-height:1.6;">'
+      + '<strong>📌 How it works:</strong> Seedings update automatically from the live standings. ❄️ Frost = overall seeds 1, 4, 5, 8, 9, 12, 13 · 🔥 Inferno = seeds 2, 3, 6, 7, 10, 11, 14. '
+      + 'In each conference, seed 1 has a bye. Wild Card: 2v7, 3v6, 4v5. Divisional: seed 1 plays the <em>lowest-seeded</em> Wild Card winner, the other two winners play each other. Winners meet in the Conference Final, then the two conference champions play the Championship Final.'
     + '</div>';
 }
 
