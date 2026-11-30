@@ -59,14 +59,14 @@
   .court-surface::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 91px, rgba(90,45,0,.22) 91px 92px); }  /* plank seams */
   .zone { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); opacity: .85; }
   .zone span { position: absolute; top: 12px; left: 10px; font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--ink); opacity: .75; }
-  .zone.foul { left: 47%; width: 5px; background: var(--puck-red); opacity: .9; }
-  .zone.z1 { left: 56%; } .zone.z2 { left: 68%; } .zone.z3 { left: 80%; } .zone.z6 { left: 93%; background: repeating-linear-gradient(180deg, var(--ink) 0 10px, transparent 10px 18px); width: 4px; }
-  .court-title { position: absolute; left: 4.5%; bottom: 26px; right: 46%; color: var(--ink); }
+  .zone.foul { left: 42%; width: 5px; background: var(--puck-red); opacity: .9; }
+  .zone.z1 { left: 52%; } .zone.z2 { left: 62%; } .zone.z3 { left: 72%; } .zone.z4 { left: 82%; } .zone.z6 { left: 93%; background: repeating-linear-gradient(180deg, var(--ink) 0 10px, transparent 10px 18px); width: 4px; }
+  .court-title { position: absolute; left: 4.5%; bottom: 26px; right: 60%; color: var(--ink); }
   .court-title h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 8vw, 104px); line-height: .84; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   .court-title p { font-size: 15px; font-weight: 600; margin-top: 12px; max-width: 34ch; color: rgba(15,26,43,.82); }
   .court .puck { position: absolute; font-size: 74px; }
-  .court .p-red { top: 28%; left: 72.5%; animation: slide-red 1.15s cubic-bezier(.12,.7,.25,1) both .15s; }
-  .court .p-blue { top: 56%; left: 60%; animation: slide-blue 1.05s cubic-bezier(.12,.7,.25,1) both .5s; }
+  .court .p-red { top: 28%; left: 73.2%; animation: slide-red 1.15s cubic-bezier(.12,.7,.25,1) both .15s; }
+  .court .p-blue { top: 56%; left: 63.2%; animation: slide-blue 1.05s cubic-bezier(.12,.7,.25,1) both .5s; }
   @keyframes slide-red { from { transform: translateX(-70vw) rotate(-120deg); } to { transform: none; } }
   @keyframes slide-blue { from { transform: translateX(-58vw) rotate(120deg); } to { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .court .puck { animation: none !important; } }
@@ -238,7 +238,7 @@
     <div class="court-frame">
       <div class="court-surface">
         <div class="zone foul"></div>
-        <div class="zone z1"><span>1</span></div><div class="zone z2"><span>2</span></div><div class="zone z3"><span>3</span></div><div class="zone z6"><span>6</span></div>
+        <div class="zone z1"><span>1</span></div><div class="zone z2"><span>2</span></div><div class="zone z3"><span>3</span></div><div class="zone z4"><span>4</span></div><div class="zone z6"><span>6</span></div>
         <div class="court-title"><h1>League<br>2027</h1><p>Live standings, fixtures, handicaps and player stats from the table.</p></div>
         <span class="puck p-red"></span><span class="puck blue p-blue"></span>
       </div>
@@ -331,6 +331,7 @@ const FIXTURES_GID = '1747987860';
 const BADGES_GID = '';
 const BADGES_JSON = 'shuffleboard/badges.json';
 const TOURNAMENT = 'LEAGUE 2027';
+const SEASON_START_MONTH = 2;   // night 1 = February 2027, night 2 = March, ...
 const PLAYOFF_ROUND_RE = /^([AB]-)?(WC\d*|DV\d*|CF|F)(-\d+)?$/i;   // playoff rows: A-WC1, B-DV2, A-CF, F, F-2 ...
 // Playoff conferences (round codes in the sheet stay A-… / B-…: A = Frost, B = Inferno)
 const CONF = { A: { name: 'Frost', icon: '❄️', color: '#2954c8' }, B: { name: 'Inferno', icon: '🔥', color: '#d32f2f' } };
@@ -366,12 +367,12 @@ const AVATARS = {
 };
 
 const SCHEDULE = [
-  { month: "January 2027",  num: "2027.01", rule: "To be announced", dress: "To be announced" },
   { month: "February 2027", num: "2027.02", rule: "To be announced", dress: "To be announced" },
   { month: "March 2027",    num: "2027.03", rule: "To be announced", dress: "To be announced" },
   { month: "April 2027",    num: "2027.04", rule: "To be announced", dress: "To be announced" },
   { month: "May 2027",      num: "2027.05", rule: "To be announced", dress: "To be announced" },
   { month: "June 2027",     num: "2027.06", rule: "To be announced", dress: "To be announced" },
+  { month: "July 2027",     num: "2027.07", rule: "To be announced", dress: "To be announced" },
   { month: "Playoffs",      num: "",        rule: "🏆 PLAYOFFS — Top 14 players, NFL-style bracket: 7 per conference (❄️ Frost / 🔥 Inferno), #1 seed of each conference gets a bye. Wild Card, Divisional and Conference Final within each conference, then the Championship Final. Matches are best-of 3 games to 15 points.", dress: "", playoffs: true },
 ];
 
@@ -455,12 +456,12 @@ const rankBadge = r => `<span class="rank-badge ${r===1?'r1':r===2?'r2':r===3?'r
 
 const MONTH_NAMES = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
 function rowToFixture(row) {
-  // Month: "2027.03" text, else derived from the Night column (night n = month n)
-  let monthNum = row['month'] || '';
-  if (!/^\d{4}\.\d{2}$/.test(monthNum)) {
-    const n = parseInt(row['night']);
-    monthNum = n ? '2027.' + String(n).padStart(2, '0') : '';
-  }
+  // Month comes from the Night column: night 1 = SEASON_START_MONTH, night 2 = the month after, ...
+  // (the sheet's own Month column is only a fallback, so a stale "2027.01" label can't put matches in the wrong month)
+  let monthNum = '';
+  const nightN = parseInt(row['night']);
+  if (nightN) { const mm = SEASON_START_MONTH + nightN - 1; monthNum = '2027.' + String(mm).padStart(2, '0'); }
+  else if (/^\d{4}\.\d{2}$/.test(row['month'] || '')) monthNum = row['month'];
   let month2 = '';
   if (monthNum) { const parts = monthNum.split('.'); month2 = (MONTH_NAMES[parseInt(parts[1])] || '') + ' ' + parts[0]; }
   const num = v => (v !== undefined && v !== '' && !isNaN(parseFloat(v))) ? parseFloat(v) : null;
