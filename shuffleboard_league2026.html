@@ -378,12 +378,42 @@ function handleAvatarError(img, name, size, fontSize) {
   img.replaceWith(div);
 }
 
+const AVATAR_ALIAS = {};
+// Avatar lookup: tries each folder (newest season first) and each file type (png, jpeg, jpg),
+// with accented names in both Unicode forms, then falls back to the player's initials.
+const AVATAR_DIRS = ['assets/shuffleboard_league2026_avatars/'];
+const AVATAR_EXTS = ['png', 'jpeg', 'jpg'];
+const AVATAR_ALT = { 'iavosoa randrianarivelo': ['lavosoa randrianarivelo'] };   // file may be spelled with a lowercase L
+const AV_CACHE = {};   // player key -> working url, or null when no picture exists
+function avCands(key) {
+  const names = [AVATAR_ALIAS[key] || key].concat(AVATAR_ALT[key] || []);
+  const out = [];
+  AVATAR_DIRS.forEach(d => names.forEach(n => {
+    [n.normalize('NFD'), n.normalize('NFC')].forEach((v, i, a) => {
+      if (i && v === a[0]) return;
+      AVATAR_EXTS.forEach(e => out.push(d + encodeURIComponent(v) + '.' + e));
+    });
+  }));
+  return out;
+}
+function avOk(img) { AV_CACHE[img.dataset.k] = img.getAttribute('src'); }
+function avNext(img, name, size, fontSize) {
+  const c = avCands(img.dataset.k);
+  const i = (parseInt(img.dataset.i) || 0) + 1;
+  if (i < c.length) { img.dataset.i = i; img.src = c[i]; }
+  else { AV_CACHE[img.dataset.k] = null; handleAvatarError(img, name, size, fontSize); }
+}
 const avatarEl = (name, size, fontSize) => {
   size = size || '36px';
   fontSize = fontSize || '12px';
-  const safeSrc = encodeURIComponent(name.toLowerCase().trim().normalize('NFD'));
+  const key = name.toLowerCase().trim();
   const safeAttr = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-  return '<img src="shuffleboard_league2026_avatars/' + safeSrc + '.png" alt="" loading="lazy" style="width:' + size + ';height:' + size + ';border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="handleAvatarError(this,\'' + safeAttr + '\',\'' + size + '\',\'' + fontSize + '\')">';
+  if (AV_CACHE[key] === null) {
+    return '<div style="width:' + size + ';height:' + size + ';border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:' + fontSize + ';font-weight:700;color:var(--navy);flex-shrink:0;">' + initials(name) + '</div>';
+  }
+  const c = avCands(key);
+  const idx = AV_CACHE[key] ? Math.max(0, c.indexOf(AV_CACHE[key])) : 0;
+  return '<img src="' + c[idx] + '" data-k="' + key.replace(/"/g, '&quot;') + '" data-i="' + idx + '" alt="" loading="lazy" style="width:' + size + ';height:' + size + ';border-radius:50%;object-fit:cover;flex-shrink:0;" onload="avOk(this)" onerror="avNext(this,\'' + safeAttr + '\',\'' + size + '\',\'' + fontSize + '\')">';
 };
 const rankBadge = r => `<span class="rank-badge ${r===1?'r1':r===2?'r2':r===3?'r3':''}">${r}</span>`;
 
